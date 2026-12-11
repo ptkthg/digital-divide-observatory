@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import LanguageLink from '@/components/LanguageLink';
 import { country, regions } from '@/lib/data';
-import { copy, countryName, localePath, regionName, regionSlug, SITE_URL } from '@/lib/i18n';
+import { copy, countryName, INDEXABLE, localePath, regionName, regionSlug, SITE_URL } from '@/lib/i18n';
 import { getLocale, getOriginalPath } from '@/lib/i18n-server';
 import './globals.css';
 
@@ -47,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
       languages: { 'pt-BR': localePath(path, 'pt-BR'), en: localePath(path, 'en'), 'x-default': localePath(path, 'pt-BR') },
     },
     openGraph: { type: 'website', locale: locale === 'en' ? 'en_US' : 'pt_BR', siteName: 'Digital Divide Observatory', title, description, url: canonicalPath },
-    robots: { index: process.env.INDEX_PUBLIC_SITE === 'true', follow: process.env.INDEX_PUBLIC_SITE === 'true' },
+    robots: { index: INDEXABLE, follow: INDEXABLE },
   };
 }
 

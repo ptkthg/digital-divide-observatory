@@ -69,3 +69,24 @@ test('API validates input and exports CSV', async ({ request }) => {
   expect(csv.headers()['content-type']).toContain('text/csv');
   expect((await csv.text()).startsWith('country_code,country,region')).toBe(true);
 });
+
+test('reference year is consistent across home, explorer and API, and responses are cacheable', async ({ page, request }) => {
+  const res = await request.get('/api/observations?perPage=1');
+  expect(res.headers()['cache-control']).toContain('s-maxage');
+  const { year } = await res.json();
+  await page.goto('/');
+  await expect(page.locator('main')).toContainText(String(year));
+  await page.goto('/data');
+  await expect(page.locator('select').filter({ hasText: String(year) }).first()).toHaveValue(String(year));
+  // Sparse years (the newest ones are only partially reported) must not be offered.
+  const options = await page.locator('select').filter({ hasText: String(year) }).first().locator('option').allTextContents();
+  expect(options).not.toContain(String(Number(year) + 1));
+});
+
+test('robots and sitemap use the real site address and keep non-production out of search', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Disallow: /'); // local/preview runs are not production
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('https://digital-divide-observatory.vercel.app/');
+  expect(sitemap).not.toContain('example.invalid');
+});

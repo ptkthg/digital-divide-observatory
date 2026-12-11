@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import DataExplorer from '@/components/DataExplorer';
 import Lines from '@/components/Lines';
-import { regions } from '@/lib/data';
+import { referenceYear, regions, selectableYears } from '@/lib/data';
 import { copy } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
 
@@ -15,7 +15,7 @@ export default async function DataPage() {
         <h1><Lines text={t.dataTitle} /></h1>
         <p>{t.dataIntro}</p>
       </div>
-      <Suspense fallback={<p>{t.loading}</p>}><DataExplorer regions={regions()} locale={locale} /></Suspense>
+      <Suspense fallback={<p>{t.loading}</p>}><DataExplorer regions={regions()} locale={locale} years={selectableYears} defaultYear={referenceYear} /></Suspense>
     </div>
   );
 }

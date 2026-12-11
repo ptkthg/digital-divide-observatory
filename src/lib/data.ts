@@ -12,13 +12,25 @@ export const indicators: Record<Indicator, { name: string; short: string; unit: 
 export const countries = snapshot.countries;
 export const observations = snapshot.observations;
 export const syncedAt = snapshot.syncedAt;
-export const years = Array.from({ length: 11 }, (_, i) => 2025 - i);
 const index = new Map(observations.map((o) => [`${o.country}:${o.indicator}:${o.year}`, o]));
 export function getObservation(country: string, indicator: Indicator, year: number): Observation | undefined {
   return index.get(`${country}:${indicator}:${year}`);
 }
-export function latest(country: string, indicator: Indicator, maxYear = 2025): Observation | undefined {
-  for (let year = maxYear; year >= 2015; year--) {
+
+// Years are derived from the snapshot so the daily sync can add new years without code changes.
+const internetCoverage = new Map<number, number>();
+for (const o of observations) {
+  if (o.indicator === 'internet') internetCoverage.set(o.year, (internetCoverage.get(o.year) ?? 0) + 1);
+}
+const peakCoverage = Math.max(...internetCoverage.values());
+export const yearRange = { first: Math.min(...observations.map((o) => o.year)), last: Math.max(...observations.map((o) => o.year)) };
+/** Latest year with at least 80% of the best year's internet-use coverage (a year with a handful of countries is not comparable). */
+export const referenceYear = Math.max(...[...internetCoverage].filter(([, n]) => n >= peakCoverage * 0.8).map(([year]) => year));
+/** Years worth offering in pickers: at least half of the best coverage, newest first. */
+export const selectableYears = [...internetCoverage].filter(([, n]) => n >= peakCoverage * 0.5).map(([year]) => year).sort((a, b) => b - a);
+
+export function latest(country: string, indicator: Indicator, maxYear = yearRange.last): Observation | undefined {
+  for (let year = maxYear; year >= yearRange.first; year--) {
     const observation = getObservation(country, indicator, year);
     if (observation) return observation;
   }

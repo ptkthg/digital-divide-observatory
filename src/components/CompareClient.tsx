@@ -49,6 +49,8 @@ export default function CompareClient({ countries, locale }: { countries: Countr
   })), [selected, indicator, countries, observations]);
 
   const unit = indicator === 'internet' ? t.internetUnit : t.subscriptionsUnit;
+  const allYears = series.flatMap((s) => s.values.map(([year]) => year));
+  const period = allYears.length ? `${Math.min(...allYears)}–${Math.max(...allYears)}` : '';
   return (
     <>
       <div className="controls">
@@ -70,7 +72,7 @@ export default function CompareClient({ countries, locale }: { countries: Countr
       </div>
       {loading && <p role="status">{t.loadingObservations}</p>}
       <div className="panel chart-panel">
-        <div className="panel-head"><h2>{t.historical}</h2><span>2015–2025</span></div>
+        <div className="panel-head"><h2>{t.historical}</h2><span>{period}</span></div>
         <LineChart series={series} unit={unit} locale={locale} />
       </div>
       <div className="panel">

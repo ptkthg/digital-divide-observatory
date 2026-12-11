@@ -54,3 +54,11 @@ O workflow `.github/workflows/sync.yml` roda **todo dia** às 06:17 UTC. Se houv
 ## Fontes e limites
 
 Os indicadores e códigos estão descritos em `/methodology`. O WDI identifica a UIT como fonte subjacente dos indicadores de conectividade; o DataHub da UIT usa CC BY-NC-SA 3.0 IGO, então revise os termos antes de reutilizar os dados comercialmente. O *Digital Opportunity Index* não é exibido por falta de metodologia homologada. O mapa usa geometrias Natural Earth (pacote `world-atlas`); alguns territórios pequenos aparecem nas tabelas, mas não no mapa. Este projeto não é afiliado nem endossado pelo Banco Mundial ou pela UIT.
+
+## Licença
+
+O **código** é distribuído sob a licença MIT (arquivo `LICENSE`). Os **dados** vêm do Banco Mundial/UIT e seguem os termos das fontes, não a licença do código (veja a seção acima).
+
+## Publicação e indexação
+
+O endereço do site vem de `NEXT_PUBLIC_SITE_URL` (padrão: `https://digital-divide-observatory.vercel.app`). Buscadores só podem indexar o deploy de produção da Vercel (`VERCEL_ENV=production`); previews e execuções locais saem com `noindex`. Para forçar a indexação fora da Vercel, use `INDEX_PUBLIC_SITE=true`.

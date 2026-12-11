@@ -16,7 +16,7 @@ test('observations have unique logical keys and valid references', () => {
     assert.ok(entities.has(o.country), `Unknown country ${o.country}`);
     assert.ok(Object.values(snapshot.indicators).includes(o.indicatorCode));
     assert.ok(Number.isFinite(o.value));
-    assert.ok(o.year >= 2015 && o.year <= 2025);
+    assert.ok(o.year >= snapshot.years[0] && o.year <= new Date().getUTCFullYear());
     keys.add(`${o.country}:${o.indicator}:${o.year}`);
   }
   assert.equal(keys.size, snapshot.observations.length);

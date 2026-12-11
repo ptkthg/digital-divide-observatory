@@ -8,16 +8,16 @@ import { copy, formatNumber, localePath, type Locale } from '@/lib/i18n';
 /** `name` is the English name used to match the map geometry; `label` is shown to the reader. */
 type Item = { code: string; name: string; label: string; value: number };
 type Indicator = 'internet' | 'broadband' | 'mobile';
-const YEARS = Array.from({ length: 11 }, (_, i) => 2025 - i);
+type Props = { items: Item[]; label: string; locale: Locale; years: number[]; defaultYear: number };
 
-export default function WorldMap({ items, label, locale }: { items: Item[]; label: string; locale: Locale }) {
+export default function WorldMap({ items, label, locale, years, defaultYear }: Props) {
   const t = copy[locale];
   const labels: Record<Indicator, string> = { internet: t.internet, broadband: t.broadband, mobile: t.mobile };
   const units: Record<Indicator, string> = { internet: t.internetUnit, broadband: t.broadbandUnit, mobile: t.broadbandUnit };
   const [ready, setReady] = useState(false);
   const [selected, setSelected] = useState<Item | null>(null);
   const [indicator, setIndicator] = useState<Indicator>('internet');
-  const [year, setYear] = useState(2024);
+  const [year, setYear] = useState(defaultYear);
   const [current, setCurrent] = useState(items);
   const [error, setError] = useState(false);
 
@@ -29,7 +29,7 @@ export default function WorldMap({ items, label, locale }: { items: Item[]; labe
   }, []);
 
   useEffect(() => {
-    if (indicator === 'internet' && year === 2024) { setCurrent(items); return; }
+    if (indicator === 'internet' && year === defaultYear) { setCurrent(items); return; }
     let active = true;
     fetch(`/api/observations?indicator=${indicator}&year=${year}&per_page=250&lang=${locale}`)
       .then((r) => { if (!r.ok) throw new Error('Observations failed'); return r.json(); })
@@ -38,7 +38,7 @@ export default function WorldMap({ items, label, locale }: { items: Item[]; labe
       })
       .catch(() => { if (active) setError(true); });
     return () => { active = false; };
-  }, [indicator, year, items, locale]);
+  }, [indicator, year, items, locale, defaultYear]);
 
   const byCode = useMemo(() => new Map(current.map((i) => [i.code, i])), [current]);
   const upper = indicator === 'internet' ? 100 : indicator === 'broadband' ? 50 : 200;
@@ -62,7 +62,7 @@ export default function WorldMap({ items, label, locale }: { items: Item[]; labe
     };
   }, [current, indicator, upper, locale, t]);
 
-  const title = indicator === 'internet' && year === 2024 ? label : `${labels[indicator]} · ${year}`;
+  const title = indicator === 'internet' && year === defaultYear ? label : `${labels[indicator]} · ${year}`;
   return (
     <div className="map-wrap">
       <div className="map-title">
@@ -74,7 +74,7 @@ export default function WorldMap({ items, label, locale }: { items: Item[]; labe
           <option value="internet">{t.internet}</option><option value="broadband">{t.broadband}</option><option value="mobile">{t.mobile}</option>
         </select></label>
         <label>{t.year} <select value={year} onChange={(e) => { setYear(Number(e.target.value)); setSelected(null); }}>
-          {YEARS.map((y) => <option key={y}>{y}</option>)}
+          {years.map((y) => <option key={y}>{y}</option>)}
         </select></label>
       </div>
       {error && <p className="map-error" role="alert">{t.mapError}</p>}

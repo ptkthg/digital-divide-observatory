@@ -10,7 +10,9 @@ const codes = {
   population: 'SP.POP.TOTL',
 };
 const base = 'https://api.worldbank.org/v2';
-const years = '2015:2025';
+const FIRST_YEAR = 2015;
+const LAST_YEAR = new Date().getUTCFullYear();
+const years = `${FIRST_YEAR}:${LAST_YEAR}`;
 
 /** GET with a few retries: the World Bank API occasionally times out or returns 5xx. */
 async function fetchJson(url, attempts = 4) {
@@ -80,7 +82,7 @@ const sameData = previous && JSON.stringify({ countries: previous.countries, obs
 if (sameData) {
   console.log(JSON.stringify({ changed: false, countries: countries.length, observations: observations.length, syncedAt: previous.syncedAt }));
 } else {
-  const snapshot = { source: 'World Bank API v2 / World Development Indicators', syncedAt: new Date().toISOString(), years: [2015, 2025], indicators: codes, countries, observations };
+  const snapshot = { source: 'World Bank API v2 / World Development Indicators', syncedAt: new Date().toISOString(), years: [FIRST_YEAR, LAST_YEAR], indicators: codes, countries, observations };
   await mkdir(dirname(root), { recursive: true });
   const staged = `${root}.tmp`;
   await writeFile(staged, JSON.stringify(snapshot));

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { countries, getObservation, regions } from '@/lib/data';
+import { countries, getObservation, referenceYear, regions } from '@/lib/data';
 import { copy, countryName, formatValue, localePath, regionName, regionSlug } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
 
@@ -15,7 +15,7 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
   const en = locale === 'en';
   const members = countries.filter((c) => c.region === region);
   const rows = members
-    .map((c) => ({ ...c, obs: getObservation(c.code, 'internet', 2024) }))
+    .map((c) => ({ ...c, obs: getObservation(c.code, 'internet', referenceYear) }))
     .sort((a, b) => (b.obs?.value ?? -1) - (a.obs?.value ?? -1));
   const covered = rows.filter((r) => r.obs).length;
   const label = regionName(region, locale);
@@ -23,10 +23,10 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
     <div className="inner-page">
       <div className="breadcrumbs"><Link href={localePath('/regions', locale)}>{en ? 'Regions' : 'Regiões'}</Link> / {label}</div>
       <div className="page-intro">
-        <small>{t.regionProfile} / 2024</small>
+        <small>{t.regionProfile} / {referenceYear}</small>
         <h1>{label.toUpperCase()}</h1>
         <p>{members.length} {t.regionIntro}{' '}
-          {en ? `${covered} have a 2024 internet use observation.` : `${covered} têm observação de uso da internet em 2024.`}</p>
+          {en ? `${covered} have a ${referenceYear} internet use observation.` : `${covered} têm observação de uso da internet em ${referenceYear}.`}</p>
       </div>
       <div className="panel table-panel">
         <div className="panel-head"><h2>{t.internetByCountry}</h2><Link href={localePath('/methodology', locale)}>{en ? 'Methodology' : 'Metodologia'} →</Link></div>

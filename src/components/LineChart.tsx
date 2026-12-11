@@ -6,12 +6,13 @@ type Series = { name: string; values: [number, number][] };
 
 export default function LineChart({ series, unit, locale }: { series: Series[]; unit: string; locale: Locale }) {
   const t = copy[locale];
+  const years = series.flatMap((s) => s.values.map(([year]) => year));
   const option = {
     color: ['#0644c7', '#22a7c7', '#df742e', '#111111'],
     tooltip: { trigger: 'axis' },
     legend: { bottom: 0 },
     grid: { left: 55, right: 20, top: 20, bottom: 55 },
-    xAxis: { type: 'value', min: 2015, max: 2025, interval: 1, axisLabel: { formatter: '{value}' } },
+    xAxis: { type: 'value', min: years.length ? Math.min(...years) : undefined, max: years.length ? Math.max(...years) : undefined, interval: 1, axisLabel: { formatter: '{value}' } },
     yAxis: { type: 'value', name: unit, nameTextStyle: { align: 'left' } },
     series: series.map((s) => ({ name: s.name, type: 'line', showSymbol: true, connectNulls: false, data: s.values })),
   };

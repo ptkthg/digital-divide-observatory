@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { countries, regions } from '@/lib/data';
-import { localePath, regionSlug } from '@/lib/i18n';
+import { localePath, regionSlug, SITE_URL } from '@/lib/i18n';
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://example.invalid';
+const base = SITE_URL;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [

@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import Lines from '@/components/Lines';
 import WorldMap from '@/components/LazyWorldMap';
-import { countries, getObservation, internetForYear, syncedAt } from '@/lib/data';
-import { copy, countryName, formatDate, formatValue, localePath } from '@/lib/i18n';
+import { countries, getObservation, internetForYear, referenceYear, selectableYears, syncedAt } from '@/lib/data';
+import { copy, countryName, formatDate, formatMonthYear, formatValue, localePath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
 
-const YEAR = 2024;
+const YEAR = referenceYear;
 
 export default async function Home() {
   const locale = await getLocale();
@@ -30,7 +30,7 @@ export default async function Home() {
         <p>{t.heroDescription}</p>
         <Link className="primary-button" href={href('/data')}>{t.exploreData} <span>→</span></Link>
       </div>
-      <WorldMap items={mapped} label={`${t.internet} · ${YEAR}`} locale={locale} />
+      <WorldMap items={mapped} label={`${t.internet} · ${YEAR}`} locale={locale} years={selectableYears} defaultYear={YEAR} />
     </section>
 
     <section className="snapshot" aria-label={t.snapshot}>
@@ -73,7 +73,7 @@ export default async function Home() {
       <div className="panel reports-panel">
         <div className="panel-head"><h2>{t.latestAnalysis}</h2><Link href={href('/reports')}>{t.viewAll} →</Link></div>
         <div className="report-tile">
-          <small>{t.dataNote} · {en ? 'OCTOBER 2026' : 'OUTUBRO DE 2026'}</small>
+          <small>{t.dataNote} · {formatMonthYear(syncedAt, locale)}</small>
           <h3>{t.reportTitle}</h3><p>{t.reportSummary}</p>
           <Link href={href('/reports/reading-the-divide')}>{t.readNote} →</Link>
         </div>

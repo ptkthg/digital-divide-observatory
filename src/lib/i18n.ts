@@ -1,7 +1,9 @@
 import type { Country, Indicator } from './data';
 
 export type Locale = 'pt-BR' | 'en';
-export const SITE_URL = 'https://ddobservatory.vercel.app';
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://digital-divide-observatory.vercel.app').replace(/\/$/, '');
+/** Search engines may index only the production deployment; previews and local runs stay out. */
+export const INDEXABLE = process.env.INDEX_PUBLIC_SITE === 'true' || process.env.VERCEL_ENV === 'production';
 export const INDICATOR_KEYS: Indicator[] = ['internet', 'broadband', 'mobile', 'population'];
 
 const regionsPt: Record<string, string> = {
@@ -143,6 +145,10 @@ export function countryName(country: Country, locale: Locale) {
 }
 export function formatNumber(value: number, locale: Locale, maximumFractionDigits = 1) {
   return new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value);
+}
+/** e.g. "OCTOBER 2026" / "OUTUBRO DE 2026": the month of the last data sync, for report labels. */
+export function formatMonthYear(date: string, locale: Locale) {
+  return new Date(date).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
 }
 export function formatDate(date: string, locale: Locale) {
   return new Date(date).toLocaleDateString(locale, { timeZone: 'UTC' });

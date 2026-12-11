@@ -8,13 +8,12 @@ const ScatterPlot = dynamic(() => import('./ScatterPlot'), { ssr: false, loading
 type Row = { country: string; displayName: string; region: string; year: number; value: number };
 type Response = { total: number; data: Row[] };
 const PER_PAGE = 50;
-const YEARS = Array.from({ length: 11 }, (_, i) => 2025 - i);
 
-export default function DataExplorer({ regions, locale }: { regions: string[]; locale: Locale }) {
+export default function DataExplorer({ regions, locale, years, defaultYear }: { regions: string[]; locale: Locale; years: number[]; defaultYear: number }) {
   const t = copy[locale];
   const search = useSearchParams();
   const [indicator, setIndicator] = useState(search.get('indicator') ?? 'internet');
-  const [year, setYear] = useState(Number(search.get('year')) || 2024);
+  const [year, setYear] = useState(Number(search.get('year')) || defaultYear);
   const [region, setRegion] = useState(search.get('region') ?? '');
   const [query, setQuery] = useState(search.get('country') ?? '');
   const [descending, setDescending] = useState(true);
@@ -39,12 +38,12 @@ export default function DataExplorer({ regions, locale }: { regions: string[]; l
   useEffect(() => {
     const url = new URLSearchParams();
     if (indicator !== 'internet') url.set('indicator', indicator);
-    if (year !== 2024) url.set('year', String(year));
+    if (year !== defaultYear) url.set('year', String(year));
     if (region) url.set('region', region);
     if (query) url.set('country', query);
     const qs = url.toString();
     window.history.replaceState(null, '', `${localePath('/data', locale)}${qs ? `?${qs}` : ''}`);
-  }, [indicator, year, region, query, locale]);
+  }, [indicator, year, region, query, locale, defaultYear]);
 
   function resetPage(setter: () => void) { setter(); setPage(1); }
   const csvParams = new URLSearchParams(params);
@@ -59,7 +58,7 @@ export default function DataExplorer({ regions, locale }: { regions: string[]; l
           <option value="mobile">{t.mobile}</option><option value="population">{t.population}</option>
         </select></label>
         <label>{t.year.toUpperCase()}<select value={year} onChange={(e) => resetPage(() => setYear(Number(e.target.value)))}>
-          {YEARS.map((y) => <option key={y}>{y}</option>)}
+          {(years.includes(year) ? years : [year, ...years]).map((y) => <option key={y}>{y}</option>)}
         </select></label>
         <label>{t.region.toUpperCase()}<select value={region} onChange={(e) => resetPage(() => setRegion(e.target.value))}>
           <option value="">{t.allRegions}</option>

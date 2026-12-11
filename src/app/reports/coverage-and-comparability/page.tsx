@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import Lines from '@/components/Lines';
-import { countries, getObservation, regions, syncedAt } from '@/lib/data';
-import { copy, formatDate, localePath, regionName } from '@/lib/i18n';
+import { countries, getObservation, referenceYear, regions, syncedAt } from '@/lib/data';
+import { copy, formatDate, formatMonthYear, localePath, regionName } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
 
-const YEAR = 2024;
+const YEAR = referenceYear;
 
 export default async function CoverageReport() {
   const locale = await getLocale();
@@ -21,7 +21,7 @@ export default async function CoverageReport() {
     <article className="inner-page prose-page">
       <div className="breadcrumbs"><Link href={localePath('/reports', locale)}>{en ? 'Reports' : 'Relatórios'}</Link> / {t.coverageTitle}</div>
       <div className="page-intro">
-        <small>{t.dataNote} / {en ? 'OCTOBER 2026' : 'OUTUBRO DE 2026'}</small>
+        <small>{t.dataNote} / {formatMonthYear(syncedAt, locale)}</small>
         <h1><Lines text={en ? 'COVERAGE &\nCOMPARABILITY' : 'COBERTURA E\nCOMPARABILIDADE'} /></h1>
         <p>{t.coverageSummary}</p>
       </div>

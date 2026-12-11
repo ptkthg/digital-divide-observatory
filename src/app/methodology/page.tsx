@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Lines from '@/components/Lines';
-import { countries, observations, syncedAt } from '@/lib/data';
+import { countries, observations, referenceYear, syncedAt, yearRange } from '@/lib/data';
 import { copy, formatDate, formatNumber, localePath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
 
@@ -24,7 +24,7 @@ export default async function Methodology() {
       {en ? (
         <div className="prose-grid">
           <section><h2>01 / SOURCE</h2>
-            <p>The current dataset is a snapshot of the <a href="https://data.worldbank.org/" {...ext}>World Bank World Development Indicators</a>, retrieved through API v2 on {synced}. The underlying source for the internet and subscription indicators is the International Telecommunication Union (ITU), as identified in the World Bank indicator metadata. The dataset contains {total} numeric observations across {countries.length} countries and territories for 2015–2025.</p>
+            <p>The current dataset is a snapshot of the <a href="https://data.worldbank.org/" {...ext}>World Bank World Development Indicators</a>, retrieved through API v2 on {synced}. The underlying source for the internet and subscription indicators is the International Telecommunication Union (ITU), as identified in the World Bank indicator metadata. The dataset contains {total} numeric observations across {countries.length} countries and territories for {yearRange.first}–{yearRange.last}.</p>
             <p>Source data and country classifications may be revised. The date of an observation is its reference year, while the synchronization date records when this copy was obtained.</p></section>
           <section><h2>02 / INDICATORS</h2>
             <ul>
@@ -35,7 +35,7 @@ export default async function Methodology() {
             </ul>
             <p>Indicator definitions and source organizations should be checked against the linked <a href="https://api.worldbank.org/v2/indicator/IT.NET.USER.ZS?format=json" {...ext}>World Bank metadata</a> before reuse.</p></section>
           <section><h2>03 / COVERAGE</h2>
-            <p>A blank observation remains blank. We do not replace missing years with zero or interpolate them. The homepage uses 2024 for internet use because it has wider coverage than 2025 in this snapshot. Country summary cards independently show the latest available year for each metric. This can differ between metrics.</p>
+            <p>A blank observation remains blank. We do not replace missing years with zero or interpolate them. The homepage uses {referenceYear} for internet use: it is the latest year with coverage close to the best year in this snapshot, while the newest years are still sparsely reported. Country summary cards independently show the latest available year for each metric. This can differ between metrics.</p>
             <p>Country rankings include only entities with an observation in the chosen year. The median on the homepage is the unweighted median of the reporting entities, not a global population estimate. Regional pages list constituent observations without creating an undocumented regional average.</p></section>
           <section><h2>04 / GEOGRAPHY &amp; RIGHTS</h2>
             <p>Country and region definitions follow World Bank API metadata. The map uses a simplified world geometry from Natural Earth via the world-atlas package. Some small territories cannot be shown at this scale; the tables provide an accessible equivalent. Political boundaries in this atlas do not imply a position on territorial disputes.</p>
@@ -49,7 +49,7 @@ export default async function Methodology() {
       ) : (
         <div className="prose-grid">
           <section><h2>01 / FONTE</h2>
-            <p>O conjunto atual é uma cópia dos <a href="https://data.worldbank.org/" {...ext}>Indicadores de Desenvolvimento Mundial (WDI) do Banco Mundial</a>, obtida pela API v2 em {synced}. Os metadados do Banco Mundial indicam a União Internacional de Telecomunicações (UIT) como fonte subjacente dos indicadores de internet e de assinaturas. Há {total} observações numéricas de {countries.length} países e territórios entre 2015 e 2025.</p>
+            <p>O conjunto atual é uma cópia dos <a href="https://data.worldbank.org/" {...ext}>Indicadores de Desenvolvimento Mundial (WDI) do Banco Mundial</a>, obtida pela API v2 em {synced}. Os metadados do Banco Mundial indicam a União Internacional de Telecomunicações (UIT) como fonte subjacente dos indicadores de internet e de assinaturas. Há {total} observações numéricas de {countries.length} países e territórios entre {yearRange.first} e {yearRange.last}.</p>
             <p>Os dados de origem e as classificações de países podem ser revistos. A data de uma observação é o seu ano de referência; a data de sincronização registra quando esta cópia foi obtida.</p></section>
           <section><h2>02 / INDICADORES</h2>
             <ul>
@@ -60,7 +60,7 @@ export default async function Methodology() {
             </ul>
             <p>Confira as definições e as organizações de origem nos <a href="https://api.worldbank.org/v2/indicator/IT.NET.USER.ZS?format=json" {...ext}>metadados do Banco Mundial</a> antes de reutilizar os dados.</p></section>
           <section><h2>03 / COBERTURA</h2>
-            <p>Uma observação em branco continua em branco. Não substituímos anos ausentes por zero nem os interpolamos. A página inicial usa 2024 para o uso da internet porque, nesta cópia, a cobertura é maior que a de 2025. Os cartões dos perfis mostram, de forma independente, o ano mais recente de cada medida, que pode diferir entre elas.</p>
+            <p>Uma observação em branco continua em branco. Não substituímos anos ausentes por zero nem os interpolamos. A página inicial usa {referenceYear} para o uso da internet: é o ano mais recente com cobertura próxima da melhor desta cópia, enquanto os anos mais novos ainda têm poucos países reportando. Os cartões dos perfis mostram, de forma independente, o ano mais recente de cada medida, que pode diferir entre elas.</p>
             <p>Os rankings incluem apenas entidades com observação no ano escolhido. A mediana da página inicial é a mediana simples das entidades com dados, não uma estimativa da população mundial conectada. As páginas regionais listam as observações dos países sem criar uma média regional não documentada.</p></section>
           <section><h2>04 / GEOGRAFIA E DIREITOS</h2>
             <p>As definições de países e regiões seguem os metadados da API do Banco Mundial. O mapa usa uma geometria simplificada do Natural Earth, distribuída pelo pacote world-atlas. Alguns territórios pequenos não aparecem nessa escala; as tabelas oferecem um equivalente acessível. As fronteiras deste atlas não expressam posição sobre disputas territoriais.</p>
