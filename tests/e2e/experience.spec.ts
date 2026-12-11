@@ -18,15 +18,18 @@ const refYear = Math.max(...[...perYear].filter(([, n]) => n >= peak * 0.8).map(
 
 test('global search: autocomplete, keyboard navigation and "/" shortcut', async ({ page }) => {
   await page.goto('/');
-  await page.keyboard.press('/');
   const box = page.getByRole('combobox', { name: /Buscar|Search/ });
-  await expect(box).toBeFocused();
+  // The shortcut only works once the page has hydrated, so retry the key press until the focus lands.
+  await expect(async () => {
+    await page.keyboard.press('/');
+    await expect(box).toBeFocused({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await box.fill('braz');
   const options = page.getByRole('option');
   await expect(options.first()).toContainText('Brasil');
   await expect(box).toHaveAttribute('aria-expanded', 'true');
   await box.press('Enter');
-  await expect(page).toHaveURL(/\/countries\/BRA$/);
+  await expect(page).toHaveURL(/\/countries\/BRA$/, { timeout: 15_000 });
   // accents and English names also match
   await page.goto('/');
   await page.getByRole('combobox', { name: /Buscar|Search/ }).fill('colombia');
