@@ -1,4 +1,4 @@
-import { countries, getObservation, observations, referenceYear, selectableYears, yearRange, type Country } from './data';
+import { countries, country as findCountry, getObservation, observations, referenceYear, selectableYears, yearRange, type Country } from './data';
 import { INCOME_GROUPS } from './i18n';
 
 /** All figures below are computed from the snapshot, so the notes stay correct after each daily sync. */
@@ -90,4 +90,28 @@ export function coverageByYear() {
     year,
     count: countries.filter((c) => internet(c.code, year) != null).length,
   }));
+}
+
+/** Where one country stands in the reference year: rank, and medians of its region and income group. */
+export function countryContext(code: string) {
+  const c = findCountry(code)!;
+  const ranking = countries
+    .flatMap((x) => { const v = internet(x.code, compareYear); return v == null ? [] : [{ country: x, value: v }]; })
+    .sort((a, b) => b.value - a.value);
+  const index = ranking.findIndex((r) => r.country.code === c.code);
+  const value = index >= 0 ? ranking[index].value : null;
+  const peers = (pick: (x: Country) => boolean) => ranking.filter((r) => pick(r.country));
+  const region = peers((x) => x.region === c.region);
+  const income = peers((x) => x.income === c.income);
+  // Up to three entries next to it in the ranking, for a "compare with similar" link.
+  const nearby = index < 0 ? [] : [index - 1, index + 1, index - 2, index + 2].flatMap((i) => ranking[i] ? [ranking[i].country.code] : []).slice(0, 3);
+  return {
+    year: compareYear,
+    value,
+    rank: value == null ? null : ranking.filter((r) => r.value > value).length + 1,
+    total: ranking.length,
+    regionMedian: median(region.map((r) => r.value)), regionCount: region.length,
+    incomeMedian: median(income.map((r) => r.value)), incomeCount: income.length,
+    nearby,
+  };
 }

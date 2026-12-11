@@ -20,6 +20,25 @@ export default function WorldMap({ items, label, locale, years, defaultYear }: P
   const [year, setYear] = useState(defaultYear);
   const [current, setCurrent] = useState(items);
   const [error, setError] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const ascending = useMemo(() => [...years].sort((a, b) => a - b), [years]);
+  const en = locale === 'en';
+
+  // Timeline playback: one year every 1.4 s, stopping on the last year.
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => {
+      setYear((y) => ascending[Math.min(ascending.indexOf(y) + 1, ascending.length - 1)] ?? y);
+    }, 1400);
+    return () => clearInterval(id);
+  }, [playing, ascending]);
+  useEffect(() => { if (playing && year === ascending[ascending.length - 1]) setPlaying(false); }, [playing, year, ascending]);
+  useEffect(() => { setSelected(null); }, [year, indicator]);
+  const togglePlay = () => {
+    if (playing) { setPlaying(false); return; }
+    if (year === ascending[ascending.length - 1]) setYear(ascending[0]);
+    setPlaying(true);
+  };
 
   useEffect(() => {
     fetch('/data/countries.geojson')
@@ -70,12 +89,23 @@ export default function WorldMap({ items, label, locale, years, defaultYear }: P
         <Link href={localePath('/data', locale)}>{t.mapData} ↗</Link>
       </div>
       <div className="map-controls" aria-label={t.mapFilters}>
-        <label>{t.indicator} <select value={indicator} onChange={(e) => { setIndicator(e.target.value as Indicator); setSelected(null); }}>
+        <label>{t.indicator} <select value={indicator} onChange={(e) => setIndicator(e.target.value as Indicator)}>
           <option value="internet">{t.internet}</option><option value="broadband">{t.broadband}</option><option value="mobile">{t.mobile}</option>
         </select></label>
-        <label>{t.year} <select value={year} onChange={(e) => { setYear(Number(e.target.value)); setSelected(null); }}>
+        <label>{t.year} <select value={year} onChange={(e) => { setPlaying(false); setYear(Number(e.target.value)); }}>
           {years.map((y) => <option key={y}>{y}</option>)}
         </select></label>
+      </div>
+      <div className="map-timeline">
+        <button type="button" className="text-button" onClick={togglePlay} aria-pressed={playing}>
+          {playing ? (en ? '❚❚ Pause' : '❚❚ Pausar') : (en ? '▶ Play' : '▶ Reproduzir')}
+        </button>
+        <input
+          type="range" min={0} max={ascending.length - 1} step={1} value={Math.max(0, ascending.indexOf(year))}
+          onChange={(e) => { setPlaying(false); setYear(ascending[Number(e.target.value)]); }}
+          aria-label={t.year} aria-valuetext={String(year)}
+        />
+        <output aria-live="off">{year}</output>
       </div>
       {error && <p className="map-error" role="alert">{t.mapError}</p>}
       {ready
@@ -89,9 +119,9 @@ export default function WorldMap({ items, label, locale, years, defaultYear }: P
         </div>
       )}
       <div className="legend">
-        <span><i style={{ background: '#e87933' }} /> {t.lower}</span>
-        <span><i style={{ background: '#e9d8b9' }} /></span><span><i style={{ background: '#91d2dc' }} /></span><span><i style={{ background: '#319fbe' }} /></span>
-        <span><i style={{ background: '#0743bc' }} /> {t.higher}</span>
+        {['#e87933', '#e9d8b9', '#91d2dc', '#319fbe', '#0743bc'].map((color, i) => (
+          <span key={color}><i style={{ background: color }} /> {formatNumber((upper * i) / 4, locale, 0)}{indicator === 'internet' ? '%' : ''}</span>
+        ))}
         <span><i style={{ background: '#e6e8e8' }} /> {t.noData}</span>
       </div>
       <p className="map-access">{t.mapTable} <Link href={localePath('/data', locale)}>{t.exploreData} →</Link></p>

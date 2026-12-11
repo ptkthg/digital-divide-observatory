@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { copy, formatNumber, localePath, type Locale } from '@/lib/i18n';
+import { COMPARE_PRESETS } from '@/lib/presets';
 
 const LineChart = dynamic(() => import('./LineChart'), { ssr: false, loading: () => <div aria-busy="true" style={{ minHeight: 320 }} /> });
 type Country = { code: string; name: string };
@@ -64,6 +65,18 @@ export default function CompareClient({ countries, locale }: { countries: Countr
           <option value="broadband">{t.broadband} ({t.broadbandUnit})</option>
           <option value="mobile">{t.mobile} ({t.broadbandUnit})</option>
         </select></label>
+      </div>
+      <div className="presets" role="group" aria-label={locale === 'en' ? 'Ready-made comparisons' : 'Comparações prontas'}>
+        <span>{locale === 'en' ? 'READY-MADE' : 'COMPARAÇÕES PRONTAS'}</span>
+        {COMPARE_PRESETS.map((preset) => {
+          const codes = preset.codes.filter(known);
+          const active = codes.length === selected.length && codes.every((c) => selected.includes(c));
+          return (
+            <button key={preset.id} type="button" title={preset.hint[locale]} aria-pressed={active} onClick={() => setSelected(codes)}>
+              {preset.label[locale]}
+            </button>
+          );
+        })}
       </div>
       <div className="chips">
         {selected.map((code) => (
