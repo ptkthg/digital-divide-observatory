@@ -4,6 +4,7 @@ import ReportShell from '@/components/ReportShell';
 import { copy, formatNumber, incomeName, localePath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
 import { baseYear, compareYear, incomeSeries, incomeSummary } from '@/lib/insights';
+import Icon from '@/components/Icon';
 
 export default async function IncomeReport() {
   const locale = await getLocale();
@@ -75,7 +76,7 @@ export default async function IncomeReport() {
         <p>{en
           ? `Data gaps matter here too: in the low-income group, ${lowMissing} of ${low.entities} entities have no ${compareYear} value. `
           : `As lacunas de dados também pesam aqui: no grupo de renda baixa, ${lowMissing} de ${low.entities} entidades não têm valor em ${compareYear}. `}
-          <Link href={localePath('/reports/who-is-missing', locale)}>{en ? 'See who is missing' : 'Ver quem ficou sem dado'} →</Link></p>
+          <Link href={localePath('/reports/who-is-missing', locale)}>{en ? 'See who is missing' : 'Ver quem ficou sem dado'} <Icon name="arrow-right" /></Link></p>
       )}
     </ReportShell>
   );

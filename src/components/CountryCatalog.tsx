@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { copy, formatValue, localePath, type Locale } from '@/lib/i18n';
+import Icon from '@/components/Icon';
 
 type Row = { code: string; name: string; label: string; region: string; regionLabel: string; value: number | null; year: number | null };
 
@@ -35,7 +36,7 @@ export default function CountryCatalog({ rows, locale }: { rows: Row[]; locale: 
           <tbody>
             {filtered.map((r) => (
               <tr key={r.code}>
-                <td><Link href={localePath(`/countries/${r.code}`, locale)}>{r.label} ↗</Link></td>
+                <td><Link href={localePath(`/countries/${r.code}`, locale)}>{r.label} <Icon name="arrow-up-right" /></Link></td>
                 <td>{r.regionLabel}</td>
                 <td>{formatValue(r.value, 'internet', locale)}</td>
                 <td>{r.year ?? '—'}</td>

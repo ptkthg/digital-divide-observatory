@@ -3,6 +3,7 @@ import Lines from '@/components/Lines';
 import { countries, getObservation, referenceYear, regions, syncedAt } from '@/lib/data';
 import { copy, formatDate, formatMonthYear, localePath, regionName } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
+import Icon from '@/components/Icon';
 
 const YEAR = referenceYear;
 
@@ -15,7 +16,7 @@ export default async function CoverageReport() {
     return { region, total: members.length, covered: members.filter((c) => getObservation(c.code, 'internet', YEAR)).length };
   });
   const covered = rows.reduce((sum, r) => sum + r.covered, 0);
-  const methodology = <Link href={localePath('/methodology', locale)}>{en ? 'Methodology' : 'Metodologia'} →</Link>;
+  const methodology = <Link href={localePath('/methodology', locale)}>{en ? 'Methodology' : 'Metodologia'} <Icon name="arrow-right" /></Link>;
 
   return (
     <article className="inner-page prose-page">

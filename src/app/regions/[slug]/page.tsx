@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { countries, getObservation, referenceYear, regions } from '@/lib/data';
 import { copy, countryName, formatValue, localePath, regionName, regionSlug } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
+import Icon from '@/components/Icon';
 
 export function generateStaticParams() { return regions().map((r) => ({ slug: regionSlug(r) })); }
 
@@ -29,12 +30,12 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
           {en ? `${covered} have a ${referenceYear} internet use observation.` : `${covered} têm observação de uso da internet em ${referenceYear}.`}</p>
       </div>
       <div className="panel table-panel">
-        <div className="panel-head"><h2>{t.internetByCountry}</h2><Link href={localePath('/methodology', locale)}>{en ? 'Methodology' : 'Metodologia'} →</Link></div>
+        <div className="panel-head"><h2>{t.internetByCountry}</h2><Link href={localePath('/methodology', locale)}>{en ? 'Methodology' : 'Metodologia'} <Icon name="arrow-right" /></Link></div>
         <table>
           <thead><tr><th>{t.country.toUpperCase()}</th><th>{t.internet.toUpperCase()}</th><th>{t.observation.toUpperCase()}</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.code}>
-              <td><Link href={localePath(`/countries/${r.code}`, locale)}>{countryName(r, locale)} ↗</Link></td>
+              <td><Link href={localePath(`/countries/${r.code}`, locale)}>{countryName(r, locale)} <Icon name="arrow-up-right" /></Link></td>
               <td>{formatValue(r.obs?.value, 'internet', locale)}</td><td>{r.obs?.year ?? '—'}</td>
             </tr>
           ))}</tbody>

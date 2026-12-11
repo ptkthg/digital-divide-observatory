@@ -3,6 +3,7 @@ import ReportShell from '@/components/ReportShell';
 import { copy, countryName, formatNumber, localePath, regionName } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
 import { baseYear, changes, compareYear, median, type Change } from '@/lib/insights';
+import Icon from '@/components/Icon';
 
 const TOP = 10;
 const BOTTOM = 5;
@@ -64,7 +65,7 @@ export default async function FastestGains() {
       <p>{en
         ? 'Small or negative changes should be read with care: survey timing, definitions and revisions also move these numbers, and the atlas does not identify the cause of a fall.'
         : 'Variações pequenas ou negativas pedem cautela: o calendário das pesquisas, as definições e as revisões também mexem nesses números, e o atlas não identifica a causa de uma queda.'}</p>
-      <p><Link href={localePath('/compare', locale)}>{en ? 'Compare any countries' : 'Comparar países'} →</Link></p>
+      <p><Link href={localePath('/compare', locale)}>{en ? 'Compare any countries' : 'Comparar países'} <Icon name="arrow-right" /></Link></p>
     </ReportShell>
   );
 }

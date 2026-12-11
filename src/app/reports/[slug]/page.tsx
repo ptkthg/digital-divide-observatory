@@ -4,6 +4,7 @@ import Lines from '@/components/Lines';
 import { countries, getObservation, referenceYear, syncedAt } from '@/lib/data';
 import { copy, formatDate, formatMonthYear, localePath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
+import Icon from '@/components/Icon';
 
 export function generateStaticParams() { return [{ slug: 'reading-the-divide' }]; }
 
@@ -14,7 +15,7 @@ export default async function Report({ params }: { params: Promise<{ slug: strin
   const en = locale === 'en';
   const reporting = countries.filter((c) => getObservation(c.code, 'internet', referenceYear)).length;
   const without = countries.length - reporting;
-  const methodology = <Link href={localePath('/methodology', locale)}>{en ? 'Full methodology' : 'Metodologia completa'} →</Link>;
+  const methodology = <Link href={localePath('/methodology', locale)}>{en ? 'Full methodology' : 'Metodologia completa'} <Icon name="arrow-right" /></Link>;
 
   return (
     <article className="inner-page prose-page">

@@ -5,6 +5,7 @@ import LineChart from '@/components/LazyLineChart';
 import { copy, countryName, formatNumber, formatValue, incomeName, indicatorName, indicatorUnit, localePath, regionName } from '@/lib/i18n';
 import { countryContext } from '@/lib/insights';
 import { getLocale } from '@/lib/i18n-server';
+import Icon from '@/components/Icon';
 
 export function generateStaticParams() { return countries.map((c) => ({ code: c.code })); }
 
@@ -59,15 +60,15 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
           <li>{en ? `Median of the ${incomeName(c.income, locale).toLowerCase()} group (${ctx.incomeCount} entities): ` : `Mediana do grupo de ${incomeName(c.income, locale).toLowerCase()} (${ctx.incomeCount} entidades): `}{ctx.incomeMedian == null ? '—' : `${n(ctx.incomeMedian)}%`}{versus(ctx.incomeMedian)}</li>
         </ul>
         {ctx.nearby.length > 0 && (
-          <p><Link href={localePath(`/compare?countries=${[c.code, ...ctx.nearby].join(',')}`, locale)}>{en ? 'Compare with countries next to it in the ranking' : 'Comparar com países vizinhos no ranking'} →</Link></p>
+          <p><Link href={localePath(`/compare?countries=${[c.code, ...ctx.nearby].join(',')}`, locale)}>{en ? 'Compare with countries next to it in the ranking' : 'Comparar com países vizinhos no ranking'} <Icon name="arrow-right" /></Link></p>
         )}
       </section>
       <section className="panel chart-panel">
-        <div className="panel-head"><h2>{t.internetHistory}</h2><Link href={localePath(`/compare?countries=${c.code}`, locale)}>{en ? 'Compare' : 'Comparar'} →</Link></div>
+        <div className="panel-head"><h2>{t.internetHistory}</h2><Link href={localePath(`/compare?countries=${c.code}`, locale)}>{en ? 'Compare' : 'Comparar'} <Icon name="arrow-right" /></Link></div>
         <LineChart series={[{ name, values: history.map((o) => [o.year, o.value]) }]} unit={t.internetUnit} locale={locale} />
       </section>
       <section className="panel">
-        <div className="panel-head"><h2>{t.observations}</h2><Link href={localePath(`/data?country=${c.code}`, locale)}>{t.fullData} →</Link></div>
+        <div className="panel-head"><h2>{t.observations}</h2><Link href={localePath(`/data?country=${c.code}`, locale)}>{t.fullData} <Icon name="arrow-right" /></Link></div>
         <table>
           <thead><tr><th>{t.year.toUpperCase()}</th><th>{t.internet.toUpperCase()}</th><th>STATUS</th></tr></thead>
           <tbody>{[...history].reverse().map((o) => <tr key={o.year}><td>{o.year}</td><td>{formatValue(o.value, 'internet', locale)}</td><td>{t.published}</td></tr>)}</tbody>
@@ -75,7 +76,7 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
       </section>
       <p className="source-strip">
         {t.source}: {en ? 'World Bank WDI; underlying source for internet use: ITU.' : 'Banco Mundial (WDI); fonte subjacente do uso da internet: UIT.'}{' '}
-        <Link href={localePath('/methodology', locale)}>{t.definitions} →</Link>
+        <Link href={localePath('/methodology', locale)}>{t.definitions} <Icon name="arrow-right" /></Link>
       </p>
     </div>
   );

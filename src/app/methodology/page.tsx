@@ -3,6 +3,7 @@ import Lines from '@/components/Lines';
 import { countries, observations, referenceYear, syncedAt, yearRange } from '@/lib/data';
 import { copy, formatDate, formatNumber, localePath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
+import Icon from '@/components/Icon';
 
 const ext = { target: '_blank', rel: 'noreferrer' } as const;
 
@@ -12,7 +13,7 @@ export default async function Methodology() {
   const en = locale === 'en';
   const synced = formatDate(syncedAt, locale);
   const total = formatNumber(observations.length, locale, 0);
-  const cta = <Link className="primary-button" href={localePath('/data', locale)}>{t.exploreData} →</Link>;
+  const cta = <Link className="primary-button" href={localePath('/data', locale)}>{t.exploreData} <Icon name="arrow-right" /></Link>;
 
   return (
     <div className="inner-page prose-page">

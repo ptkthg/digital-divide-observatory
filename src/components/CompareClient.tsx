@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { copy, formatNumber, localePath, type Locale } from '@/lib/i18n';
 import { COMPARE_PRESETS } from '@/lib/presets';
+import Icon from '@/components/Icon';
 
 const LineChart = dynamic(() => import('./LineChart'), { ssr: false, loading: () => <div aria-busy="true" style={{ minHeight: 320 }} /> });
 type Country = { code: string; name: string };
@@ -80,7 +81,7 @@ export default function CompareClient({ countries, locale }: { countries: Countr
       </div>
       <div className="chips">
         {selected.map((code) => (
-          <button key={code} aria-label={`${t.removeCountry}: ${nameOf(code)}`} onClick={() => setSelected(selected.filter((c) => c !== code))}>{nameOf(code)} ×</button>
+          <button key={code} aria-label={`${t.removeCountry}: ${nameOf(code)}`} onClick={() => setSelected(selected.filter((c) => c !== code))}>{nameOf(code)} <Icon name="close" /></button>
         ))}
       </div>
       {loading && <p role="status">{t.loadingObservations}</p>}

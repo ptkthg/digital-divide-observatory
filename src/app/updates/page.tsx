@@ -3,6 +3,7 @@ import { countries, observations, referenceYear, syncedAt, yearRange } from '@/l
 import { copy, formatDate, formatNumber } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
 import syncLog from '@/data/sync-log.json';
+import Icon from '@/components/Icon';
 
 const REPO = 'https://github.com/ptkthg/digital-divide-observatory';
 const ext = { target: '_blank', rel: 'noreferrer' } as const;
@@ -44,7 +45,7 @@ export default async function Updates() {
             </>
           )}
         </ul>
-        <p><a href={`${REPO}/actions/workflows/sync.yml`} {...ext}>{en ? 'Daily runs on GitHub' : 'Execuções diárias no GitHub'} →</a> · <a href={`${REPO}/commits/main/src/data`} {...ext}>{en ? 'History of data commits' : 'Histórico de commits dos dados'} →</a></p>
+        <p><a href={`${REPO}/actions/workflows/sync.yml`} {...ext}>{en ? 'Daily runs on GitHub' : 'Execuções diárias no GitHub'} <Icon name="arrow-right" /></a> · <a href={`${REPO}/commits/main/src/data`} {...ext}>{en ? 'History of data commits' : 'Histórico de commits dos dados'} <Icon name="arrow-right" /></a></p>
 
         <h2>{en ? 'History of changes' : 'Histórico de mudanças'}</h2>
         <table>

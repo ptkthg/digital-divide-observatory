@@ -4,6 +4,7 @@ import ReactECharts from 'echarts-for-react';
 import * as echarts from 'echarts/core';
 import Link from 'next/link';
 import { copy, formatNumber, localePath, type Locale } from '@/lib/i18n';
+import Icon from '@/components/Icon';
 
 /** `name` is the English name used to match the map geometry; `label` is shown to the reader. */
 type Item = { code: string; name: string; label: string; value: number };
@@ -86,7 +87,7 @@ export default function WorldMap({ items, label, locale, years, defaultYear }: P
     <div className="map-wrap">
       <div className="map-title">
         <div><h2>{title.toUpperCase()}</h2><small>{t.mapNote}</small></div>
-        <Link href={localePath('/data', locale)}>{t.mapData} ↗</Link>
+        <Link href={localePath('/data', locale)}>{t.mapData} <Icon name="arrow-up-right" /></Link>
       </div>
       <div className="map-controls" aria-label={t.mapFilters}>
         <label>{t.indicator} <select value={indicator} onChange={(e) => setIndicator(e.target.value as Indicator)}>
@@ -98,7 +99,7 @@ export default function WorldMap({ items, label, locale, years, defaultYear }: P
       </div>
       <div className="map-timeline">
         <button type="button" className="text-button" onClick={togglePlay} aria-pressed={playing}>
-          {playing ? (en ? '❚❚ Pause' : '❚❚ Pausar') : (en ? '▶ Play' : '▶ Reproduzir')}
+          {playing ? <><Icon name="pause" /> {en ? 'Pause' : 'Pausar'}</> : <><Icon name="play" /> {en ? 'Play' : 'Reproduzir'}</>}
         </button>
         <input
           type="range" min={0} max={ascending.length - 1} step={1} value={Math.max(0, ascending.indexOf(year))}
@@ -114,8 +115,8 @@ export default function WorldMap({ items, label, locale, years, defaultYear }: P
       {selected && (
         <div className="map-selection">
           <strong>{selected.label}</strong> · {formatNumber(selected.value, locale)} {units[indicator]}{' '}
-          <Link href={localePath(`/countries/${selected.code}`, locale)}>{t.viewProfile} →</Link>
-          <button onClick={() => setSelected(null)} aria-label={t.closeSelection}>×</button>
+          <Link href={localePath(`/countries/${selected.code}`, locale)}>{t.viewProfile} <Icon name="arrow-right" /></Link>
+          <button onClick={() => setSelected(null)} aria-label={t.closeSelection}><Icon name="close" /></button>
         </div>
       )}
       <div className="legend">
@@ -124,7 +125,7 @@ export default function WorldMap({ items, label, locale, years, defaultYear }: P
         ))}
         <span><i style={{ background: '#e6e8e8' }} /> {t.noData}</span>
       </div>
-      <p className="map-access">{t.mapTable} <Link href={localePath('/data', locale)}>{t.exploreData} →</Link></p>
+      <p className="map-access">{t.mapTable} <Link href={localePath('/data', locale)}>{t.exploreData} <Icon name="arrow-right" /></Link></p>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import Lines from './Lines';
 import { syncedAt } from '@/lib/data';
 import { copy, formatDate, formatMonthYear, localePath, type Locale } from '@/lib/i18n';
+import Icon from '@/components/Icon';
 
 /** Common frame for the data-generated notes: breadcrumbs, intro, article body and source line. */
 export default function ReportShell({ locale, title, shortTitle, summary, children }: {
@@ -22,7 +23,7 @@ export default function ReportShell({ locale, title, shortTitle, summary, childr
         {children}
         <p className="fine-print">
           {en ? 'World Bank WDI' : 'Banco Mundial (WDI)'}, IT.NET.USER.ZS. {t.synchronized} {formatDate(syncedAt, locale)}.{' '}
-          <Link href={localePath('/methodology', locale)}>{en ? 'Methodology' : 'Metodologia'} →</Link>
+          <Link href={localePath('/methodology', locale)}>{en ? 'Methodology' : 'Metodologia'} <Icon name="arrow-right" /></Link>
         </p>
       </div>
     </article>

@@ -3,6 +3,7 @@ import ReportShell from '@/components/ReportShell';
 import { copy, countryName, formatNumber, incomeName, localePath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
 import { compareYear, coverageByYear, reportingGaps } from '@/lib/insights';
+import Icon from '@/components/Icon';
 
 export default async function WhoIsMissing() {
   const locale = await getLocale();
@@ -85,7 +86,7 @@ export default async function WhoIsMissing() {
       <p className="fine-print">{en
         ? 'Only years with enough coverage to compare are listed; years with very few reporting entities (currently the newest) are left out.'
         : 'Só aparecem anos com cobertura suficiente para comparação; anos com pouquíssimas entidades reportando (hoje, o mais recente) ficam de fora.'}</p>
-      <p><Link href={localePath('/reports/coverage-and-comparability', locale)}>{en ? 'Coverage by region' : 'Cobertura por região'} →</Link></p>
+      <p><Link href={localePath('/reports/coverage-and-comparability', locale)}>{en ? 'Coverage by region' : 'Cobertura por região'} <Icon name="arrow-right" /></Link></p>
     </ReportShell>
   );
 }

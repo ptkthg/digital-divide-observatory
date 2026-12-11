@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Lines from '@/components/Lines';
 import { copy, localePath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
+import Icon from '@/components/Icon';
 
 export default async function About() {
   const locale = await getLocale();
@@ -25,7 +26,7 @@ export default async function About() {
         <p>{en
           ? 'This project is not affiliated with or endorsed by the World Bank or ITU. Data should be interpreted with attention to coverage, definitions and revisions.'
           : 'Este projeto não é afiliado nem endossado pelo Banco Mundial ou pela UIT. Os dados devem ser interpretados com atenção à cobertura, às definições e às revisões.'}</p>
-        <Link className="primary-button" href={localePath('/methodology', locale)}>{t.readMethod} →</Link>
+        <Link className="primary-button" href={localePath('/methodology', locale)}>{t.readMethod} <Icon name="arrow-right" /></Link>
       </div>
     </div>
   );

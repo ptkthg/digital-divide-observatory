@@ -4,6 +4,7 @@ import WorldMap from '@/components/LazyWorldMap';
 import { countries, getObservation, internetForYear, referenceYear, selectableYears, syncedAt } from '@/lib/data';
 import { copy, countryName, formatDate, formatMonthYear, formatValue, localePath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
+import Icon from '@/components/Icon';
 
 const YEAR = referenceYear;
 
@@ -28,7 +29,7 @@ export default async function Home() {
         <div className="eyebrow">{t.overview} / {YEAR}</div>
         <h1><Lines text={t.hero} /></h1>
         <p>{t.heroDescription}</p>
-        <Link className="primary-button" href={href('/data')}>{t.exploreData} <span>→</span></Link>
+        <Link className="primary-button" href={href('/data')}>{t.exploreData} <Icon name="arrow-right" /></Link>
       </div>
       <WorldMap items={mapped} label={`${t.internet} · ${YEAR}`} locale={locale} years={selectableYears} defaultYear={YEAR} />
     </section>
@@ -38,12 +39,12 @@ export default async function Home() {
       <div className="snapshot-stat"><strong>{formatValue(median, 'internet', locale)}</strong><span>{t.median}</span></div>
       <div className="snapshot-stat"><strong>{countries.length - rows.length}</strong><span>{t.missing}</span></div>
       <div className="snapshot-stat"><strong>{formatValue(rows[0]?.observation?.value, 'internet', locale)}</strong><span>{t.highest}</span></div>
-      <Link className="snapshot-callout" href={href('/methodology')}><span>{t.understand}</span><strong><Lines text={t.methodMatters} /></strong><small>{t.coverageSource} →</small></Link>
+      <Link className="snapshot-callout" href={href('/methodology')}><span>{t.understand}</span><strong><Lines text={t.methodMatters} /></strong><small>{t.coverageSource} <Icon name="arrow-right" /></small></Link>
     </section>
 
     <section className="dashboard-grid">
       <div className="panel">
-        <div className="panel-head"><h2>{t.ranking}</h2><Link href={href('/countries')}>{t.allCountries} →</Link></div>
+        <div className="panel-head"><h2>{t.ranking}</h2><Link href={href('/countries')}>{t.allCountries} <Icon name="arrow-right" /></Link></div>
         <table>
           <thead><tr><th>#</th><th>{t.country.toUpperCase()}</th><th>{t.internet.toUpperCase()}</th><th>{t.year.toUpperCase()}</th></tr></thead>
           <tbody>{featured.map((r, i) => (
@@ -58,7 +59,7 @@ export default async function Home() {
       </div>
 
       <div className="panel">
-        <div className="panel-head"><h2>{t.compareCountries}</h2><Link href={href('/compare')}>{t.openCompare} →</Link></div>
+        <div className="panel-head"><h2>{t.compareCountries}</h2><Link href={href('/compare')}>{t.openCompare} <Icon name="arrow-right" /></Link></div>
         <div className="comparison-mini">{comparisons.map((c) => (
           <div key={c.country.code}>
             <b>{countryName(c.country, locale)}</b>
@@ -71,21 +72,21 @@ export default async function Home() {
       </div>
 
       <div className="panel reports-panel">
-        <div className="panel-head"><h2>{t.latestAnalysis}</h2><Link href={href('/reports')}>{t.viewAll} →</Link></div>
+        <div className="panel-head"><h2>{t.latestAnalysis}</h2><Link href={href('/reports')}>{t.viewAll} <Icon name="arrow-right" /></Link></div>
         <div className="report-tile">
           <small>{t.dataNote} · {formatMonthYear(syncedAt, locale)}</small>
           <h3>{t.reportTitle}</h3><p>{t.reportSummary}</p>
-          <Link href={href('/reports/reading-the-divide')}>{t.readNote} →</Link>
+          <Link href={href('/reports/reading-the-divide')}>{t.readNote} <Icon name="arrow-right" /></Link>
         </div>
-        <div className="report-link"><Link href={href('/methodology')}>{t.whereNumbers} →</Link></div>
-        <div className="report-link"><Link href={href('/regions')}>{t.regionalProfiles} →</Link></div>
+        <div className="report-link"><Link href={href('/methodology')}>{t.whereNumbers} <Icon name="arrow-right" /></Link></div>
+        <div className="report-link"><Link href={href('/regions')}>{t.regionalProfiles} <Icon name="arrow-right" /></Link></div>
       </div>
     </section>
 
     <div className="source-strip">
       {t.source}: {en ? 'World Bank, World Development Indicators' : 'Banco Mundial, World Development Indicators'} · {t.internet} (<code>IT.NET.USER.ZS</code>).
       {' '}{t.observationYear}: {YEAR}. {t.synchronized} {formatDate(syncedAt, locale)}.{' '}
-      <Link href={href('/methodology')}>{t.readMethod} →</Link>
+      <Link href={href('/methodology')}>{t.readMethod} <Icon name="arrow-right" /></Link>
     </div>
   </>;
 }

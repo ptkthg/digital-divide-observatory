@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { copy, formatNumber, incomeName, INCOME_GROUPS, localePath, regionName, type Locale } from '@/lib/i18n';
+import Icon from '@/components/Icon';
 
 const ScatterPlot = dynamic(() => import('./ScatterPlot'), { ssr: false, loading: () => <div aria-busy="true" style={{ minHeight: 360 }} /> });
 type Row = { country: string; displayName: string; region: string; year: number; value: number };
@@ -73,18 +74,18 @@ export default function DataExplorer({ regions, locale, years, defaultYear }: { 
         <label>{t.search.toUpperCase()}<input value={query} onChange={(e) => resetPage(() => setQuery(e.target.value))} placeholder={t.countrySearch} /></label>
       </div>
       <div className="panel table-panel">
-        <div className="panel-head"><h2>{result?.total ?? '…'} {t.observationsCount}</h2><a className="text-button" href={`/api/observations?${csvParams}`}>{t.csv} ↓</a></div>
+        <div className="panel-head"><h2>{result?.total ?? '…'} {t.observationsCount}</h2><a className="text-button" href={`/api/observations?${csvParams}`}>{t.csv} <Icon name="arrow-down" /></a></div>
         {error && <p role="alert" className="empty">{t.loadError}</p>}
         <table>
           <thead><tr>
             <th>{t.country.toUpperCase()}</th><th>{t.region.toUpperCase()}</th>
-            <th><button className="sort-button" onClick={() => resetPage(() => setDescending(!descending))}>{t.value.toUpperCase()} {descending ? '↓' : '↑'}</button></th>
+            <th><button className="sort-button" onClick={() => resetPage(() => setDescending(!descending))}>{t.value.toUpperCase()} {descending ? <Icon name="arrow-down" /> : <Icon name="arrow-up" />}<span className="sr-only"> {locale === 'en' ? (descending ? 'descending' : 'ascending') : (descending ? 'decrescente' : 'crescente')}</span></button></th>
             <th>{t.year.toUpperCase()}</th>
           </tr></thead>
           <tbody>
             {result?.data.map((r) => (
               <tr key={r.country}>
-                <td><a href={localePath(`/countries/${r.country}`, locale)}>{r.displayName} ↗</a></td>
+                <td><a href={localePath(`/countries/${r.country}`, locale)}>{r.displayName} <Icon name="arrow-up-right" /></a></td>
                 <td>{regionName(r.region, locale)}</td>
                 <td>{formatNumber(r.value, locale, 2)}</td>
                 <td>{r.year}</td>
@@ -94,9 +95,9 @@ export default function DataExplorer({ regions, locale, years, defaultYear }: { 
         </table>
         {result?.total === 0 && <p className="empty">{t.noObservations}</p>}
         <div className="pagination">
-          <button disabled={page <= 1} onClick={() => setPage(page - 1)}>← {t.previous}</button>
+          <button disabled={page <= 1} onClick={() => setPage(page - 1)}><Icon name="arrow-left" /> {t.previous}</button>
           <span>{t.page} {page} {t.of} {totalPages}</span>
-          <button disabled={page >= totalPages} onClick={() => setPage(page + 1)}>{t.next} →</button>
+          <button disabled={page >= totalPages} onClick={() => setPage(page + 1)}>{t.next} <Icon name="arrow-right" /></button>
         </div>
       </div>
       <ScatterPlot year={year} locale={locale} />

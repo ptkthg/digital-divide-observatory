@@ -3,6 +3,7 @@ import Lines from '@/components/Lines';
 import { syncedAt } from '@/lib/data';
 import { copy, formatMonthYear, localePath } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n-server';
+import Icon from '@/components/Icon';
 
 const notes = [
   { href: '/reports/income-and-access', en: 'Income and access', pt: 'Renda e acesso', descEn: 'How internet use differs across income groups, and how the gap has moved.', descPt: 'Como o uso da internet varia entre grupos de renda e como a distância mudou.' },
@@ -26,16 +27,16 @@ export default async function Reports() {
         <small>{t.dataNote} / {formatMonthYear(syncedAt, locale)}</small>
         <h2>{t.reportTitle}</h2>
         <p>{en ? 'What the atlas can and cannot tell us about internet access across countries.' : 'O que o atlas pode e o que não pode nos dizer sobre o acesso à internet entre países.'}</p>
-        <Link href={localePath('/reports/reading-the-divide', locale)}>{t.readNote} →</Link>
+        <Link href={localePath('/reports/reading-the-divide', locale)}>{t.readNote} <Icon name="arrow-right" /></Link>
       </div>
       <h2 className="report-list-title">{en ? 'Data notes' : 'Notas de dados'}</h2>
       {notes.map((note) => (
         <div className="report-link" key={note.href}>
-          <Link href={localePath(note.href, locale)}>{en ? note.en : note.pt} →</Link>
+          <Link href={localePath(note.href, locale)}>{en ? note.en : note.pt} <Icon name="arrow-right" /></Link>
           <p>{en ? note.descEn : note.descPt}</p>
         </div>
       ))}
-      <div className="report-link"><Link href={localePath('/updates', locale)}>{en ? 'Data updates' : 'Atualizações dos dados'} →</Link><p>{en ? 'When the data was refreshed and what changed.' : 'Quando os dados foram atualizados e o que mudou.'}</p></div>
+      <div className="report-link"><Link href={localePath('/updates', locale)}>{en ? 'Data updates' : 'Atualizações dos dados'} <Icon name="arrow-right" /></Link><p>{en ? 'When the data was refreshed and what changed.' : 'Quando os dados foram atualizados e o que mudou.'}</p></div>
     </div>
   );
 }
