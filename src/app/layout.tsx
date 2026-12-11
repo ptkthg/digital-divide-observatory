@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Archivo } from 'next/font/google';
 import Link from 'next/link';
 import BrandMark from '@/components/BrandMark';
 import LanguageLink from '@/components/LanguageLink';
@@ -7,6 +8,9 @@ import { countries, country, regions } from '@/lib/data';
 import { copy, countryName, INDEXABLE, localePath, regionName, regionSlug, SITE_URL } from '@/lib/i18n';
 import { getLocale, getOriginalPath } from '@/lib/i18n-server';
 import './globals.css';
+
+// Variable width axis: country names stretch or squeeze with the data (see CountryWord).
+const display = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-display', display: 'swap' });
 
 const sections = ['/', '/regions', '/compare', '/data', '/reports', '/methodology'];
 
@@ -61,7 +65,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale = await getLocale();
   const path = await getOriginalPath();
   const t = copy[locale];
-  const nav = sections.map((href, index) => ({ number: String(index + 1).padStart(2, '0'), href: localePath(href, locale), label: t.side[index], short: t.nav[index], active: href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`) }));
+  const nav = sections.map((href, index) => ({ href: localePath(href, locale), short: t.nav[index], active: href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`) }));
   const en = locale === 'en';
   const searchItems: SearchItem[] = [
     ...countries.map((c) => ({ href: localePath(`/countries/${c.code}`, locale), label: countryName(c, locale), kind: en ? 'Country' : 'País', alt: `${c.name} ${c.code}` })),
@@ -73,17 +77,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       ['/reports/reading-the-divide', t.reportTitle], ['/updates', en ? 'Data updates' : 'Atualizações dos dados'], ['/methodology', en ? 'Methodology' : 'Metodologia'],
     ].map(([href, label]) => ({ href: localePath(href, locale), label, kind: en ? 'Page' : 'Página' })),
   ];
-  return <html lang={locale}><body><div className="site-shell">
+  return <html lang={locale} className={display.variable}><body><div className="site-shell">
     <a className="skip-link" href="#content">{locale === 'en' ? 'Skip to content' : 'Ir para o conteúdo'}</a>
     <header className="header">
       <Link href={localePath('/', locale)} className="brand" aria-label="Digital Divide Observatory"><BrandMark /><span>Digital Divide<br/>Observatory</span></Link>
-      <div className="tagline">{t.tagline.split('\n').map((line) => <span key={line}>{line}<br/></span>)}</div>
       <nav className="top-nav" aria-label={locale === 'en' ? 'Primary' : 'Principal'}>{nav.map((item) => <Link key={item.href} href={item.href} aria-current={item.active ? 'page' : undefined}>{item.short}</Link>)}</nav>
       <GlobalSearch items={searchItems} placeholder={t.searchPlaceholder} noResults={t.searchNoResults} resultsLabel={t.searchResults} />
       <LanguageLink locale={locale} path={path}/>
     </header>
-    <details className="mobile-menu"><summary>{locale === 'en' ? 'Explore sections' : 'Explorar seções'}</summary><nav aria-label={locale === 'en' ? 'Sections' : 'Seções'}>{nav.map((item) => <Link key={item.href} href={item.href}>{item.number} / {item.label}</Link>)}</nav></details>
-    <div className="body-shell"><aside className="side-nav" aria-label={locale === 'en' ? 'Sections' : 'Seções'}><nav>{nav.map((item) => <Link key={item.href} href={item.href} aria-current={item.active ? 'page' : undefined}><b>{item.number}</b><span>{item.label}</span></Link>)}</nav><div className="side-note"><span className="side-rule"/> {t.note}</div></aside><main id="content">{children}</main></div>
+    <details className="mobile-menu"><summary>Menu</summary><nav aria-label={locale === 'en' ? 'Sections' : 'Seções'}>{nav.map((item) => <Link key={item.href} href={item.href} aria-current={item.active ? 'page' : undefined}>{item.short}</Link>)}<LanguageLink locale={locale} path={path} /></nav></details>
+    <div className="body-shell"><main id="content">{children}</main></div>
     <footer className="footer"><span>© Digital Divide Observatory</span><span>{t.source}: World Bank WDI · <Link href={localePath('/methodology', locale)}>{t.sourceLimitations}</Link></span><span><Link href={localePath('/updates', locale)}>{locale === 'en' ? 'Data updates' : 'Atualizações'}</Link> · <Link href={localePath('/about', locale)}>{t.about}</Link></span></footer>
   </div></body></html>;
 }

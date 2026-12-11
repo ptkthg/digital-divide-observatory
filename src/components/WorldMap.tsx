@@ -9,9 +9,9 @@ import Icon from '@/components/Icon';
 /** `name` is the English name used to match the map geometry; `label` is shown to the reader. */
 type Item = { code: string; name: string; label: string; value: number };
 type Indicator = 'internet' | 'broadband' | 'mobile';
-type Props = { items: Item[]; label: string; locale: Locale; years: number[]; defaultYear: number };
+type Props = { items: Item[]; label: string; locale: Locale; years: number[]; defaultYear: number; height?: number };
 
-export default function WorldMap({ items, label, locale, years, defaultYear }: Props) {
+export default function WorldMap({ items, label, locale, years, defaultYear, height = 320 }: Props) {
   const t = copy[locale];
   const labels: Record<Indicator, string> = { internet: t.internet, broadband: t.broadband, mobile: t.mobile };
   const units: Record<Indicator, string> = { internet: t.internetUnit, broadband: t.broadbandUnit, mobile: t.broadbandUnit };
@@ -110,7 +110,7 @@ export default function WorldMap({ items, label, locale, years, defaultYear }: P
       </div>
       {error && <p className="map-error" role="alert">{t.mapError}</p>}
       {ready
-        ? <ReactECharts option={option} style={{ height: 320, width: '100%' }} onEvents={{ click: (p: { data?: { code?: string } }) => setSelected(p.data?.code ? byCode.get(p.data.code) ?? null : null) }} />
+        ? <ReactECharts option={option} style={{ height, width: '100%' }} onEvents={{ click: (p: { data?: { code?: string } }) => setSelected(p.data?.code ? byCode.get(p.data.code) ?? null : null) }} />
         : <div className="map-loading">{t.mapLoading}</div>}
       {selected && (
         <div className="map-selection">

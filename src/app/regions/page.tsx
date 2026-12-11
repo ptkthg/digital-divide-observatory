@@ -18,12 +18,11 @@ export default async function Regions() {
         <p>{t.regionsIntro}</p>
       </div>
       <div className="region-grid">
-        {list.map((r, index) => {
+        {list.map((r) => {
           const members = countries.filter((c) => c.region === r);
           const covered = members.filter((c) => getObservation(c.code, 'internet', referenceYear)).length;
           return (
             <Link className="region-card" href={localePath(`/regions/${regionSlug(r)}`, locale)} key={r}>
-              <small>{en ? 'REGION' : 'REGIÃO'} / {String(index + 1).padStart(2, '0')}</small>
               <h2>{regionName(r, locale)}</h2>
               <span>{members.length} {en ? 'entities' : 'entidades'} · {covered} {en ? `with ${referenceYear} internet use data` : `com dados de uso da internet em ${referenceYear}`}</span>
               <b>{t.exploreRegion} <Icon name="arrow-up-right" /></b>

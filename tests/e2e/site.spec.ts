@@ -13,7 +13,7 @@ test('home renders in Portuguese with the map and no console errors', async ({ p
   const errors = watchErrors(page);
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('DESIGUALDADE');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('menos da metade das pessoas usa a internet');
   await expect(page.locator('.map-wrap canvas').first()).toBeVisible({ timeout: 20_000 });
   expect(errors).toEqual([]);
 });
@@ -21,7 +21,7 @@ test('home renders in Portuguese with the map and no console errors', async ({ p
 test('English version and language switch', async ({ page }) => {
   await page.goto('/en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('DIGITAL');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('fewer than half of people use the internet');
   await page.getByRole('link', { name: 'Português' }).click();
   await expect(page).toHaveURL(/localhost:\d+\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');

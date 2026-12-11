@@ -5,6 +5,7 @@ import LineChart from '@/components/LazyLineChart';
 import { copy, countryName, formatNumber, formatValue, incomeName, indicatorName, indicatorUnit, localePath, regionName } from '@/lib/i18n';
 import { countryContext } from '@/lib/insights';
 import { getLocale } from '@/lib/i18n-server';
+import CountryWord from '@/components/CountryWord';
 import Icon from '@/components/Icon';
 
 export function generateStaticParams() { return countries.map((c) => ({ code: c.code })); }
@@ -33,7 +34,7 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
       <div className="breadcrumbs"><Link href={localePath('/countries', locale)}>{en ? 'Countries' : 'Países'}</Link> / {name}</div>
       <div className="page-intro">
         <small>{regionName(c.region, locale).toUpperCase()} · {c.code}</small>
-        <h1>{name.toUpperCase()}</h1>
+        <h1><CountryWord text={name.toUpperCase()} value={ctx.value} /></h1>
         <p>{en
           ? 'Connectivity indicators from World Development Indicators. Each card shows its own latest available observation.'
           : 'Indicadores de conectividade dos World Development Indicators. Cada cartão mostra a própria observação mais recente disponível.'}</p>
