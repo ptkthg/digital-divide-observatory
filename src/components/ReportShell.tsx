@@ -1,0 +1,30 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import Lines from './Lines';
+import { syncedAt } from '@/lib/data';
+import { copy, formatDate, formatMonthYear, localePath, type Locale } from '@/lib/i18n';
+
+/** Common frame for the data-generated notes: breadcrumbs, intro, article body and source line. */
+export default function ReportShell({ locale, title, shortTitle, summary, children }: {
+  locale: Locale; title: string; shortTitle: string; summary: string; children: ReactNode;
+}) {
+  const t = copy[locale];
+  const en = locale === 'en';
+  return (
+    <article className="inner-page prose-page">
+      <div className="breadcrumbs"><Link href={localePath('/reports', locale)}>{en ? 'Reports' : 'Relatórios'}</Link> / {shortTitle}</div>
+      <div className="page-intro">
+        <small>{t.dataNote} / {formatMonthYear(syncedAt, locale)}</small>
+        <h1><Lines text={title} /></h1>
+        <p>{summary}</p>
+      </div>
+      <div className="article-body">
+        {children}
+        <p className="fine-print">
+          {en ? 'World Bank WDI' : 'Banco Mundial (WDI)'}, IT.NET.USER.ZS. {t.synchronized} {formatDate(syncedAt, locale)}.{' '}
+          <Link href={localePath('/methodology', locale)}>{en ? 'Methodology' : 'Metodologia'} →</Link>
+        </p>
+      </div>
+    </article>
+  );
+}

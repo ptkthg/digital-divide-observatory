@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/en', '/regions', '/regions/latin-america-and-caribbean', '/compare', '/countries', '/countries/BRA', '/data', '/reports', '/reports/reading-the-divide', '/methodology', '/about'];
+const PAGES = ['/', '/en', '/regions', '/regions/latin-america-and-caribbean', '/compare', '/countries', '/countries/BRA', '/data', '/reports', '/reports/reading-the-divide', '/reports/income-and-access', '/reports/fastest-gains', '/reports/who-is-missing', '/updates', '/methodology', '/about'];
 
 for (const path of PAGES) {
   test(`WCAG 2 A/AA: ${path}`, async ({ page }) => {

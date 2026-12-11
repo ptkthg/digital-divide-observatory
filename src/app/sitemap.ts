@@ -7,7 +7,8 @@ const base = SITE_URL;
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     '/', '/methodology', '/countries', '/regions', '/compare', '/data', '/reports',
-    '/reports/reading-the-divide', '/reports/coverage-and-comparability', '/about',
+    '/reports/reading-the-divide', '/reports/coverage-and-comparability',
+    '/reports/income-and-access', '/reports/fastest-gains', '/reports/who-is-missing', '/updates', '/about',
     ...countries.map((c) => `/countries/${c.code}`),
     ...regions().map((r) => `/regions/${regionSlug(r)}`),
   ];

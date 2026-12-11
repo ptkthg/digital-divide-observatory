@@ -1,5 +1,5 @@
 import { mkdir, writeFile, readFile, rename } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../src/data/world-bank.json', import.meta.url));
@@ -76,6 +76,19 @@ if (previous) {
   }
 }
 
+/** Appends what changed to src/data/sync-log.json, shown on the public Updates page. */
+async function appendLog(previous, snapshot) {
+  const logPath = join(dirname(root), 'sync-log.json');
+  const log = JSON.parse(await readFile(logPath, 'utf8').catch(() => '[]'));
+  const before = new Map((previous?.observations ?? []).map((o) => [`${o.country}:${o.indicator}:${o.year}`, o.value]));
+  const after = new Map(snapshot.observations.map((o) => [`${o.country}:${o.indicator}:${o.year}`, o.value]));
+  let added = 0, changed = 0, removed = 0;
+  for (const [key, value] of after) { if (!before.has(key)) added++; else if (before.get(key) !== value) changed++; }
+  for (const key of before.keys()) if (!after.has(key)) removed++;
+  log.push({ syncedAt: snapshot.syncedAt, countries: snapshot.countries.length, observations: snapshot.observations.length, added, changed, removed });
+  await writeFile(logPath, JSON.stringify(log, null, 2) + '\n');
+}
+
 // Only write when the data itself changed, so the snapshot date reflects real updates
 // and a daily check does not create a daily commit.
 const sameData = previous && JSON.stringify({ countries: previous.countries, observations: previous.observations }) === JSON.stringify({ countries, observations });
@@ -87,5 +100,6 @@ if (sameData) {
   const staged = `${root}.tmp`;
   await writeFile(staged, JSON.stringify(snapshot));
   await rename(staged, root);
+  await appendLog(previous, snapshot);
   console.log(JSON.stringify({ changed: true, countries: countries.length, observations: observations.length, previousObservations: previous?.observations.length ?? 0, syncedAt: snapshot.syncedAt }));
 }

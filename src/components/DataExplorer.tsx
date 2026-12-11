@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { copy, formatNumber, localePath, regionName, type Locale } from '@/lib/i18n';
+import { copy, formatNumber, incomeName, INCOME_GROUPS, localePath, regionName, type Locale } from '@/lib/i18n';
 
 const ScatterPlot = dynamic(() => import('./ScatterPlot'), { ssr: false, loading: () => <div aria-busy="true" style={{ minHeight: 360 }} /> });
 type Row = { country: string; displayName: string; region: string; year: number; value: number };
@@ -15,6 +15,7 @@ export default function DataExplorer({ regions, locale, years, defaultYear }: { 
   const [indicator, setIndicator] = useState(search.get('indicator') ?? 'internet');
   const [year, setYear] = useState(Number(search.get('year')) || defaultYear);
   const [region, setRegion] = useState(search.get('region') ?? '');
+  const [income, setIncome] = useState(INCOME_GROUPS.find((g) => g === search.get('income')) ?? '');
   const [query, setQuery] = useState(search.get('country') ?? '');
   const [descending, setDescending] = useState(true);
   const [page, setPage] = useState(1);
@@ -22,8 +23,8 @@ export default function DataExplorer({ regions, locale, years, defaultYear }: { 
   const [error, setError] = useState(false);
 
   const params = useMemo(() => new URLSearchParams({
-    indicator, year: String(year), region, q: query, order: descending ? 'desc' : 'asc', page: String(page), per_page: String(PER_PAGE), lang: locale,
-  }), [indicator, year, region, query, descending, page, locale]);
+    indicator, year: String(year), region, income, q: query, order: descending ? 'desc' : 'asc', page: String(page), per_page: String(PER_PAGE), lang: locale,
+  }), [indicator, year, region, income, query, descending, page, locale]);
 
   useEffect(() => {
     let active = true;
@@ -40,10 +41,11 @@ export default function DataExplorer({ regions, locale, years, defaultYear }: { 
     if (indicator !== 'internet') url.set('indicator', indicator);
     if (year !== defaultYear) url.set('year', String(year));
     if (region) url.set('region', region);
+    if (income) url.set('income', income);
     if (query) url.set('country', query);
     const qs = url.toString();
     window.history.replaceState(null, '', `${localePath('/data', locale)}${qs ? `?${qs}` : ''}`);
-  }, [indicator, year, region, query, locale, defaultYear]);
+  }, [indicator, year, region, income, query, locale, defaultYear]);
 
   function resetPage(setter: () => void) { setter(); setPage(1); }
   const csvParams = new URLSearchParams(params);
@@ -63,6 +65,10 @@ export default function DataExplorer({ regions, locale, years, defaultYear }: { 
         <label>{t.region.toUpperCase()}<select value={region} onChange={(e) => resetPage(() => setRegion(e.target.value))}>
           <option value="">{t.allRegions}</option>
           {regions.map((r) => <option key={r} value={r}>{regionName(r, locale)}</option>)}
+        </select></label>
+        <label>{locale === 'en' ? 'INCOME GROUP' : 'GRUPO DE RENDA'}<select value={income} onChange={(e) => resetPage(() => setIncome(e.target.value))}>
+          <option value="">{locale === 'en' ? 'All income groups' : 'Todos os grupos'}</option>
+          {INCOME_GROUPS.map((g) => <option key={g} value={g}>{incomeName(g, locale)}</option>)}
         </select></label>
         <label>{t.search.toUpperCase()}<input value={query} onChange={(e) => resetPage(() => setQuery(e.target.value))} placeholder={t.countrySearch} /></label>
       </div>

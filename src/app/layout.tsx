@@ -21,6 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
     '/reports': locale === 'en' ? 'Reports and insights' : 'Relatórios e análises',
     '/reports/reading-the-divide': t.reportTitle,
     '/reports/coverage-and-comparability': t.coverageTitle,
+    '/reports/income-and-access': locale === 'en' ? 'Income and access' : 'Renda e acesso',
+    '/reports/fastest-gains': locale === 'en' ? 'Fastest gains' : 'Quem mais avançou',
+    '/reports/who-is-missing': locale === 'en' ? 'Who is missing' : 'Quem ficou sem dado',
+    '/updates': locale === 'en' ? 'Data updates' : 'Atualizações dos dados',
     '/methodology': locale === 'en' ? 'Methodology' : 'Metodologia',
     '/about': t.about,
   };
@@ -67,6 +71,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     </header>
     <details className="mobile-menu"><summary>{locale === 'en' ? 'Explore sections' : 'Explorar seções'}</summary><nav aria-label={locale === 'en' ? 'Sections' : 'Seções'}>{nav.map((item) => <Link key={item.href} href={item.href}>{item.number} / {item.label}</Link>)}</nav></details>
     <div className="body-shell"><aside className="side-nav" aria-label={locale === 'en' ? 'Sections' : 'Seções'}><nav>{nav.map((item) => <Link key={item.href} href={item.href} aria-current={item.active ? 'page' : undefined}><b>{item.number}</b><span>{item.label}</span></Link>)}</nav><div className="side-note"><span className="side-rule"/> {t.note}</div></aside><main id="content">{children}</main></div>
-    <footer className="footer"><span>© Digital Divide Observatory</span><span>{t.source}: World Bank WDI · <Link href={localePath('/methodology', locale)}>{t.sourceLimitations}</Link></span><Link href={localePath('/about', locale)}>{t.about}</Link></footer>
+    <footer className="footer"><span>© Digital Divide Observatory</span><span>{t.source}: World Bank WDI · <Link href={localePath('/methodology', locale)}>{t.sourceLimitations}</Link></span><span><Link href={localePath('/updates', locale)}>{locale === 'en' ? 'Data updates' : 'Atualizações'}</Link> · <Link href={localePath('/about', locale)}>{t.about}</Link></span></footer>
   </div></body></html>;
 }

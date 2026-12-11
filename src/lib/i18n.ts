@@ -138,6 +138,9 @@ export const localePath = (path: string, locale: Locale) =>
   locale === 'en' ? `/en${path === '/' ? '' : path}` : path;
 export const regionSlug = (name: string) => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const regionName = (name: string, locale: Locale) => locale === 'pt-BR' ? regionsPt[name] ?? name : name;
+export const INCOME_GROUPS = ['Low income', 'Lower middle income', 'Upper middle income', 'High income'] as const;
+const incomePt: Record<string, string> = { 'Low income': 'Renda baixa', 'Lower middle income': 'Renda média-baixa', 'Upper middle income': 'Renda média-alta', 'High income': 'Renda alta' };
+export const incomeName = (group: string, locale: Locale) => locale === 'pt-BR' ? incomePt[group] ?? group : group;
 export function countryName(country: Country, locale: Locale) {
   if (locale === 'en') return country.name;
   const translated = new Intl.DisplayNames(['pt-BR'], { type: 'region' }).of(country.iso2);
