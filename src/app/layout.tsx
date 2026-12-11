@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import BrandMark from '@/components/BrandMark';
 import LanguageLink from '@/components/LanguageLink';
 import GlobalSearch, { type SearchItem } from '@/components/GlobalSearch';
 import { countries, country, regions } from '@/lib/data';
@@ -75,7 +76,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return <html lang={locale}><body><div className="site-shell">
     <a className="skip-link" href="#content">{locale === 'en' ? 'Skip to content' : 'Ir para o conteúdo'}</a>
     <header className="header">
-      <Link href={localePath('/', locale)} className="brand" aria-label="Digital Divide Observatory"><span className="brand-mark" aria-hidden="true"><i/><i/></span><span>Digital Divide<br/>Observatory</span></Link>
+      <Link href={localePath('/', locale)} className="brand" aria-label="Digital Divide Observatory"><BrandMark /><span>Digital Divide<br/>Observatory</span></Link>
       <div className="tagline">{t.tagline.split('\n').map((line) => <span key={line}>{line}<br/></span>)}</div>
       <nav className="top-nav" aria-label={locale === 'en' ? 'Primary' : 'Principal'}>{nav.map((item) => <Link key={item.href} href={item.href} aria-current={item.active ? 'page' : undefined}>{item.short}</Link>)}</nav>
       <GlobalSearch items={searchItems} placeholder={t.searchPlaceholder} noResults={t.searchNoResults} resultsLabel={t.searchResults} />
