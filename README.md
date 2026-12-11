@@ -1,3 +1,5 @@
+![Digital Divide Observatory](docs/brand/banner.svg)
+
 # Digital Divide Observatory
 
 Atlas público de indicadores de conectividade. Exibe dados reais do World Development Indicators (WDI) do Banco Mundial — uso da internet, banda larga fixa, telefonia móvel e população, de 2015 a 2025 — com ano, unidade, fonte e lacunas de cobertura sempre visíveis.
