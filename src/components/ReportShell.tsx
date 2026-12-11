@@ -6,8 +6,8 @@ import { copy, formatDate, formatMonthYear, localePath, type Locale } from '@/li
 import Icon from '@/components/Icon';
 
 /** Common frame for the data-generated notes: breadcrumbs, intro, article body and source line. */
-export default function ReportShell({ locale, title, shortTitle, summary, children }: {
-  locale: Locale; title: string; shortTitle: string; summary: string; children: ReactNode;
+export default function ReportShell({ locale, title, shortTitle, summary, figure, children }: {
+  locale: Locale; title: string; shortTitle: string; summary: string; figure?: { src: string; alt: string; caption: string }; children: ReactNode;
 }) {
   const t = copy[locale];
   const en = locale === 'en';
@@ -20,6 +20,12 @@ export default function ReportShell({ locale, title, shortTitle, summary, childr
         <p>{summary}</p>
       </div>
       <div className="article-body">
+        {figure && (
+          <figure className="report-figure">
+            <img src={figure.src} alt={figure.alt} width={1100} height={464} />
+            <figcaption>{figure.caption}</figcaption>
+          </figure>
+        )}
         {children}
         <p className="fine-print">
           {en ? 'World Bank WDI' : 'Banco Mundial (WDI)'}, IT.NET.USER.ZS. {t.synchronized} {formatDate(syncedAt, locale)}.{' '}

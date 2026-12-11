@@ -95,3 +95,11 @@ test('reports index links to every note and sitemap lists them', async ({ page, 
     expect(sitemap).toContain(path);
   }
 });
+
+test('income report shows the credited photo with alt text', async ({ page }) => {
+  await page.goto('/reports/income-and-access');
+  const photo = page.locator('figure.report-figure img');
+  await expect(photo).toHaveAttribute('alt', /.{20,}/);
+  await expect(page.locator('figure.report-figure figcaption')).toContainText('Peace Corps');
+  expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});

@@ -26,6 +26,11 @@ export default async function IncomeReport() {
   return (
     <ReportShell
       locale={locale}
+      figure={{
+        src: '/photos/classroom-hands.webp',
+        alt: en ? 'Students\' hands on keyboards beside a tube monitor in a school computer room' : 'Mãos de estudantes em teclados, ao lado de um monitor de tubo, em uma sala de informática escolar',
+        caption: en ? 'School computer room in Zambia, 2007. Photo: Peace Corps (public domain), cropped.' : 'Sala de informática de uma escola na Zâmbia, 2007. Foto: Peace Corps (domínio público), recortada.',
+      }}
       shortTitle={en ? 'Income and access' : 'Renda e acesso'}
       title={en ? 'INCOME &\nACCESS' : 'RENDA E\nACESSO'}
       summary={en ? 'How internet use differs across World Bank income groups, and how that gap has moved.' : 'Como o uso da internet varia entre os grupos de renda do Banco Mundial e como essa distância mudou.'}
