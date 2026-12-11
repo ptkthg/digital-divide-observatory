@@ -1,0 +1,60 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { countries, country, indicators, latest, series, type Indicator } from '@/lib/data';
+import LineChart from '@/components/LazyLineChart';
+import { copy, countryName, formatValue, indicatorName, indicatorUnit, localePath, regionName } from '@/lib/i18n';
+import { getLocale } from '@/lib/i18n-server';
+
+export function generateStaticParams() { return countries.map((c) => ({ code: c.code })); }
+
+const KEYS: Indicator[] = ['internet', 'broadband', 'mobile', 'population'];
+
+export default async function CountryPage({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params;
+  const c = country(code);
+  if (!c) notFound();
+  const locale = await getLocale();
+  const t = copy[locale];
+  const en = locale === 'en';
+  const name = countryName(c, locale);
+  const history = series(c.code, 'internet');
+  return (
+    <div className="inner-page">
+      <div className="breadcrumbs"><Link href={localePath('/countries', locale)}>{en ? 'Countries' : 'Países'}</Link> / {name}</div>
+      <div className="page-intro">
+        <small>{regionName(c.region, locale).toUpperCase()} · {c.code}</small>
+        <h1>{name.toUpperCase()}</h1>
+        <p>{en
+          ? 'Connectivity indicators from World Development Indicators. Each card shows its own latest available observation.'
+          : 'Indicadores de conectividade dos World Development Indicators. Cada cartão mostra a própria observação mais recente disponível.'}</p>
+      </div>
+      <div className="stat-cards">
+        {KEYS.map((key) => {
+          const o = latest(c.code, key);
+          return (
+            <div className="stat-card" key={key}>
+              <small>{indicatorName(key, locale)}</small>
+              <strong>{formatValue(o?.value, key, locale)}</strong>
+              <span>{indicatorUnit(key, locale)} · {o?.year ?? t.noObservation}</span>
+            </div>
+          );
+        })}
+      </div>
+      <section className="panel chart-panel">
+        <div className="panel-head"><h2>{t.internetHistory}</h2><Link href={localePath(`/compare?countries=${c.code}`, locale)}>{en ? 'Compare' : 'Comparar'} →</Link></div>
+        <LineChart series={[{ name, values: history.map((o) => [o.year, o.value]) }]} unit={t.internetUnit} locale={locale} />
+      </section>
+      <section className="panel">
+        <div className="panel-head"><h2>{t.observations}</h2><Link href={localePath(`/data?country=${c.code}`, locale)}>{t.fullData} →</Link></div>
+        <table>
+          <thead><tr><th>{t.year.toUpperCase()}</th><th>{t.internet.toUpperCase()}</th><th>STATUS</th></tr></thead>
+          <tbody>{[...history].reverse().map((o) => <tr key={o.year}><td>{o.year}</td><td>{formatValue(o.value, 'internet', locale)}</td><td>{t.published}</td></tr>)}</tbody>
+        </table>
+      </section>
+      <p className="source-strip">
+        {t.source}: {en ? 'World Bank WDI; underlying source for internet use: ITU.' : 'Banco Mundial (WDI); fonte subjacente do uso da internet: UIT.'}{' '}
+        <Link href={localePath('/methodology', locale)}>{t.definitions} →</Link>
+      </p>
+    </div>
+  );
+}

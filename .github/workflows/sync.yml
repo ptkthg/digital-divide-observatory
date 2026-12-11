@@ -1,0 +1,60 @@
+name: Daily World Bank sync
+
+# The World Bank revises WDI only a few times a year, so most runs find nothing new and
+# commit nothing. When the data changes, the bot validates it and pushes to main; Vercel
+# then publishes automatically.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: world-bank-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Fetch and validate the snapshot
+        run: |
+          npm run data:sync
+          node scripts/build-map.mjs
+      - name: Data integrity tests
+        run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Commit and push when the data changed
+        run: |
+          if git diff --quiet -- src/data public/data; then
+            echo "No new data from the World Bank; nothing to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data public/data
+          git commit -m "chore(data): update World Bank snapshot"
+          git push
+      - name: Open an issue if the sync failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing=$(gh issue list --label sync-failure --state open --json number --jq 'length')
+          if [ "$existing" = "0" ]; then
+            gh label create sync-failure --color B60205 --description "Daily data sync failed" 2>/dev/null || true
+            gh issue create --label sync-failure \
+              --title "Daily World Bank sync failed" \
+              --body "The scheduled sync failed. The published site keeps the last valid snapshot. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          fi

@@ -1,0 +1,100 @@
+'use client';
+import { useEffect, useMemo, useState } from 'react';
+import ReactECharts from 'echarts-for-react';
+import * as echarts from 'echarts/core';
+import Link from 'next/link';
+import { copy, formatNumber, localePath, type Locale } from '@/lib/i18n';
+
+/** `name` is the English name used to match the map geometry; `label` is shown to the reader. */
+type Item = { code: string; name: string; label: string; value: number };
+type Indicator = 'internet' | 'broadband' | 'mobile';
+const YEARS = Array.from({ length: 11 }, (_, i) => 2025 - i);
+
+export default function WorldMap({ items, label, locale }: { items: Item[]; label: string; locale: Locale }) {
+  const t = copy[locale];
+  const labels: Record<Indicator, string> = { internet: t.internet, broadband: t.broadband, mobile: t.mobile };
+  const units: Record<Indicator, string> = { internet: t.internetUnit, broadband: t.broadbandUnit, mobile: t.broadbandUnit };
+  const [ready, setReady] = useState(false);
+  const [selected, setSelected] = useState<Item | null>(null);
+  const [indicator, setIndicator] = useState<Indicator>('internet');
+  const [year, setYear] = useState(2024);
+  const [current, setCurrent] = useState(items);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    fetch('/data/countries.geojson')
+      .then((r) => { if (!r.ok) throw new Error('Map data failed'); return r.json(); })
+      .then((geo) => { echarts.registerMap('world', geo); setReady(true); })
+      .catch(() => setError(true));
+  }, []);
+
+  useEffect(() => {
+    if (indicator === 'internet' && year === 2024) { setCurrent(items); return; }
+    let active = true;
+    fetch(`/api/observations?indicator=${indicator}&year=${year}&per_page=250&lang=${locale}`)
+      .then((r) => { if (!r.ok) throw new Error('Observations failed'); return r.json(); })
+      .then((body: { data: { country: string; name: string; displayName: string; value: number }[] }) => {
+        if (active) { setCurrent(body.data.map((r) => ({ code: r.country, name: r.name, label: r.displayName, value: r.value }))); setError(false); }
+      })
+      .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [indicator, year, items, locale]);
+
+  const byCode = useMemo(() => new Map(current.map((i) => [i.code, i])), [current]);
+  const upper = indicator === 'internet' ? 100 : indicator === 'broadband' ? 50 : 200;
+  const option = useMemo(() => {
+    const unit = indicator === 'internet' ? t.internetUnit : t.broadbandUnit;
+    return {
+      backgroundColor: '#fff',
+      animation: false,
+      tooltip: {
+        trigger: 'item',
+        formatter: (p: { name: string; value: number; data?: { label?: string } }) =>
+          `${p.data?.label ?? p.name}<br/><strong>${Number.isFinite(p.value) ? `${formatNumber(p.value, locale)} ${unit}` : t.noData}</strong>`,
+      },
+      visualMap: { show: false, min: 0, max: upper, inRange: { color: ['#e87933', '#e9d8b9', '#91d2dc', '#319fbe', '#0743bc'] } },
+      series: [{
+        type: 'map', map: 'world', roam: true, scaleLimit: { min: 1, max: 8 }, nameProperty: 'name',
+        itemStyle: { areaColor: '#e6e8e8', borderColor: '#ffffff', borderWidth: 0.55 },
+        emphasis: { itemStyle: { areaColor: '#ffca55' }, label: { show: false } },
+        data: current.map((i) => ({ name: i.name, value: i.value, code: i.code, label: i.label })),
+      }],
+    };
+  }, [current, indicator, upper, locale, t]);
+
+  const title = indicator === 'internet' && year === 2024 ? label : `${labels[indicator]} · ${year}`;
+  return (
+    <div className="map-wrap">
+      <div className="map-title">
+        <div><h2>{title.toUpperCase()}</h2><small>{t.mapNote}</small></div>
+        <Link href={localePath('/data', locale)}>{t.mapData} ↗</Link>
+      </div>
+      <div className="map-controls" aria-label={t.mapFilters}>
+        <label>{t.indicator} <select value={indicator} onChange={(e) => { setIndicator(e.target.value as Indicator); setSelected(null); }}>
+          <option value="internet">{t.internet}</option><option value="broadband">{t.broadband}</option><option value="mobile">{t.mobile}</option>
+        </select></label>
+        <label>{t.year} <select value={year} onChange={(e) => { setYear(Number(e.target.value)); setSelected(null); }}>
+          {YEARS.map((y) => <option key={y}>{y}</option>)}
+        </select></label>
+      </div>
+      {error && <p className="map-error" role="alert">{t.mapError}</p>}
+      {ready
+        ? <ReactECharts option={option} style={{ height: 320, width: '100%' }} onEvents={{ click: (p: { data?: { code?: string } }) => setSelected(p.data?.code ? byCode.get(p.data.code) ?? null : null) }} />
+        : <div className="map-loading">{t.mapLoading}</div>}
+      {selected && (
+        <div className="map-selection">
+          <strong>{selected.label}</strong> · {formatNumber(selected.value, locale)} {units[indicator]}{' '}
+          <Link href={localePath(`/countries/${selected.code}`, locale)}>{t.viewProfile} →</Link>
+          <button onClick={() => setSelected(null)} aria-label={t.closeSelection}>×</button>
+        </div>
+      )}
+      <div className="legend">
+        <span><i style={{ background: '#e87933' }} /> {t.lower}</span>
+        <span><i style={{ background: '#e9d8b9' }} /></span><span><i style={{ background: '#91d2dc' }} /></span><span><i style={{ background: '#319fbe' }} /></span>
+        <span><i style={{ background: '#0743bc' }} /> {t.higher}</span>
+        <span><i style={{ background: '#e6e8e8' }} /> {t.noData}</span>
+      </div>
+      <p className="map-access">{t.mapTable} <Link href={localePath('/data', locale)}>{t.exploreData} →</Link></p>
+    </div>
+  );
+}

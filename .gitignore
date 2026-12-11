@@ -1,0 +1,17 @@
+node_modules/
+.npm-cache/
+.next/
+.env*
+!.env.example
+*.log
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+imagem referencia.png
+
+.vercel
+.env*
+
+# Unused images without a documented licence; do not publish.
+public/images/

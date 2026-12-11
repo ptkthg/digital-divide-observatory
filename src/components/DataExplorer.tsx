@@ -1,0 +1,100 @@
+'use client';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import { copy, formatNumber, localePath, regionName, type Locale } from '@/lib/i18n';
+
+const ScatterPlot = dynamic(() => import('./ScatterPlot'), { ssr: false, loading: () => <div aria-busy="true" style={{ minHeight: 360 }} /> });
+type Row = { country: string; displayName: string; region: string; year: number; value: number };
+type Response = { total: number; data: Row[] };
+const PER_PAGE = 50;
+const YEARS = Array.from({ length: 11 }, (_, i) => 2025 - i);
+
+export default function DataExplorer({ regions, locale }: { regions: string[]; locale: Locale }) {
+  const t = copy[locale];
+  const search = useSearchParams();
+  const [indicator, setIndicator] = useState(search.get('indicator') ?? 'internet');
+  const [year, setYear] = useState(Number(search.get('year')) || 2024);
+  const [region, setRegion] = useState(search.get('region') ?? '');
+  const [query, setQuery] = useState(search.get('country') ?? '');
+  const [descending, setDescending] = useState(true);
+  const [page, setPage] = useState(1);
+  const [result, setResult] = useState<Response | null>(null);
+  const [error, setError] = useState(false);
+
+  const params = useMemo(() => new URLSearchParams({
+    indicator, year: String(year), region, q: query, order: descending ? 'desc' : 'asc', page: String(page), per_page: String(PER_PAGE), lang: locale,
+  }), [indicator, year, region, query, descending, page, locale]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/observations?${params}`)
+      .then((r) => { if (!r.ok) throw new Error('Data request failed'); return r.json(); })
+      .then((data) => { if (active) { setResult(data); setError(false); } })
+      .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [params]);
+
+  // Keep the shareable URL in sync with the active filters.
+  useEffect(() => {
+    const url = new URLSearchParams();
+    if (indicator !== 'internet') url.set('indicator', indicator);
+    if (year !== 2024) url.set('year', String(year));
+    if (region) url.set('region', region);
+    if (query) url.set('country', query);
+    const qs = url.toString();
+    window.history.replaceState(null, '', `${localePath('/data', locale)}${qs ? `?${qs}` : ''}`);
+  }, [indicator, year, region, query, locale]);
+
+  function resetPage(setter: () => void) { setter(); setPage(1); }
+  const csvParams = new URLSearchParams(params);
+  csvParams.delete('page'); csvParams.delete('per_page'); csvParams.delete('lang'); csvParams.set('format', 'csv');
+  const totalPages = Math.max(1, Math.ceil((result?.total ?? 0) / PER_PAGE));
+
+  return (
+    <>
+      <div className="controls">
+        <label>{t.indicator.toUpperCase()}<select value={indicator} onChange={(e) => resetPage(() => setIndicator(e.target.value))}>
+          <option value="internet">{t.internet}</option><option value="broadband">{t.broadband}</option>
+          <option value="mobile">{t.mobile}</option><option value="population">{t.population}</option>
+        </select></label>
+        <label>{t.year.toUpperCase()}<select value={year} onChange={(e) => resetPage(() => setYear(Number(e.target.value)))}>
+          {YEARS.map((y) => <option key={y}>{y}</option>)}
+        </select></label>
+        <label>{t.region.toUpperCase()}<select value={region} onChange={(e) => resetPage(() => setRegion(e.target.value))}>
+          <option value="">{t.allRegions}</option>
+          {regions.map((r) => <option key={r} value={r}>{regionName(r, locale)}</option>)}
+        </select></label>
+        <label>{t.search.toUpperCase()}<input value={query} onChange={(e) => resetPage(() => setQuery(e.target.value))} placeholder={t.countrySearch} /></label>
+      </div>
+      <div className="panel table-panel">
+        <div className="panel-head"><h2>{result?.total ?? '…'} {t.observationsCount}</h2><a className="text-button" href={`/api/observations?${csvParams}`}>{t.csv} ↓</a></div>
+        {error && <p role="alert" className="empty">{t.loadError}</p>}
+        <table>
+          <thead><tr>
+            <th>{t.country.toUpperCase()}</th><th>{t.region.toUpperCase()}</th>
+            <th><button className="sort-button" onClick={() => resetPage(() => setDescending(!descending))}>{t.value.toUpperCase()} {descending ? '↓' : '↑'}</button></th>
+            <th>{t.year.toUpperCase()}</th>
+          </tr></thead>
+          <tbody>
+            {result?.data.map((r) => (
+              <tr key={r.country}>
+                <td><a href={localePath(`/countries/${r.country}`, locale)}>{r.displayName} ↗</a></td>
+                <td>{regionName(r.region, locale)}</td>
+                <td>{formatNumber(r.value, locale, 2)}</td>
+                <td>{r.year}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {result?.total === 0 && <p className="empty">{t.noObservations}</p>}
+        <div className="pagination">
+          <button disabled={page <= 1} onClick={() => setPage(page - 1)}>← {t.previous}</button>
+          <span>{t.page} {page} {t.of} {totalPages}</span>
+          <button disabled={page >= totalPages} onClick={() => setPage(page + 1)}>{t.next} →</button>
+        </div>
+      </div>
+      <ScatterPlot year={year} locale={locale} />
+    </>
+  );
+}

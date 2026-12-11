@@ -1,0 +1,13 @@
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { feature } from 'topojson-client';
+const require = createRequire(import.meta.url);
+const topology = JSON.parse(await readFile(require.resolve('world-atlas/countries-110m.json'), 'utf8'));
+const lookup = require('country-code-lookup');
+const snapshot = JSON.parse(await readFile('src/data/world-bank.json', 'utf8'));
+const names = new Map(snapshot.countries.map((c) => [c.code, c.name]));
+const geo = feature(topology, topology.objects.countries);
+geo.features = geo.features.map((f) => { const code = lookup.byIso(f.id)?.iso3 ?? null; return { ...f, properties: { ...f.properties, name: names.get(code) ?? f.properties.name, code } }; });
+await mkdir('public/data', { recursive: true });
+await writeFile('public/data/countries.geojson', JSON.stringify(geo));
+console.log(`Map features: ${geo.features.length}, mapped: ${geo.features.filter((f) => f.properties.code).length}`);
