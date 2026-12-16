@@ -7,5 +7,13 @@
     "changed": 0,
     "removed": 0,
     "initial": true
+  },
+  {
+    "syncedAt": "2026-12-16T17:23:12.442Z",
+    "countries": 217,
+    "observations": 8483,
+    "added": 346,
+    "changed": 955,
+    "removed": 13
   }
 ]
